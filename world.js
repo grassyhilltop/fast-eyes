@@ -95,6 +95,9 @@ const ASSUMED_SCENE_Z = 2.5;       // metres, used only when neither a tag, a pe
 const EYE_M = 0.063, SHOULDER_M = 0.37;
 const TAG_WAIT_MS = 1500;          // without a tag in this long, start with assumptions (the tag is still looked for)
 const POSE_MIN = 0.4, VIS_MIN = 0.35;
+// the people list's floor: 0.40, raised (never lowered) by the page's confidence in section 1 (opt.poseMin; 0 in section 2,
+// where the arm's people stop reads the people)
+const poseMin = () => Math.max(POSE_MIN, +S.opt.poseMin || 0);
 const now = () => performance.now();
 
 let api = null, el = null;
@@ -576,7 +579,7 @@ async function runPose(src, W, H, T) {
         const b = d.box, e = 3, cut = (sx > 0 && b[0] < sx + e) || (sy > 0 && b[1] < sy + e) || (sx + sw < W && b[2] > sx + sw - e) || (sy + sh < H && b[3] > sy + sh - e);
         if (cut) d.score *= 0.7;
       }
-      if (d.score >= POSE_MIN) { d.src = r; all.push(d); }
+      if (d.score >= poseMin()) { d.src = r; all.push(d); }
       else if (r === 0) low.push(d);  // people memory's low-score poses: the whole-frame run only (never in the list returned)
     }
   }
@@ -3824,6 +3827,17 @@ function placeView() {
   const dCam = Math.hypot(tgt[0] - camW[0], tgt[1] - camW[1]);
   const eye = dCam > 0.3 && dCam < 9 ? add(add([camW[0], camW[1], 0], mul(flat, -Math.min(1.6, 0.25 * back + 0.4))), add(mul(side, -0.12 * back), [0, 0, Math.max(camW[2], 0.5) + 0.35 + 0.12 * back]))
     : add(add(add([tgt[0], tgt[1], 0], mul(flat, -back)), mul(side, -0.52 * back)), [0, 0, tz + 0.38 * back]);
+  // 'behind' with a person and the arm (section 2's default view): head-on, from behind the webcam along its line of
+  // sight, a little above it and pulled back far enough that the person and the arm beside them are both in view, the
+  // look point a third of the way from the person to the arm (Joel's framing, 14 Dec)
+  let eyeV = eye, tgtV = [tgt[0], tgt[1], tz];
+  if (S.opt.view === 'behind' && ab && js.length) {
+    const pm = mul(js.reduce(add), 1 / js.length), toArm = [ab[0] - pm[0], ab[1] - pm[1], 0];
+    const dP = Math.hypot(pm[0] - camW[0], pm[1] - camW[1]), span = Math.hypot(toArm[0], toArm[1]);
+    const pull = Math.min(2.2, Math.max(0.9, 0.7 + 0.5 * dP + 0.9 * span));
+    eyeV = [camW[0] - flat[0] * pull, camW[1] - flat[1] * pull, Math.max(camW[2], 0.5) + 0.15 + 0.1 * pull];
+    tgtV = [pm[0] + toArm[0] / 3, pm[1] + toArm[1] / 3, Math.max(0.3, Math.min(pm[2], camW[2]) - 0.05)];
+  }
   if (S.opt.view === 'camera' && S.K) {
     // from the webcam itself, pulled back 0.45 m along its axis and with its field of view: the 3D view lines up with
     // the video, so a person facing the camera faces you in 3D too
@@ -3838,7 +3852,7 @@ function placeView() {
   } else {
     if (cam3.fov !== 50) { cam3.fov = 50; cam3.updateProjectionMatrix(); }
     if (S.opt.view === 'top') { cam3.position.copy(W3([tgt[0], tgt[1] - 0.01, 6])); controls.target.copy(W3([tgt[0], tgt[1], 0])); controls.update(); }
-    else { cam3.position.copy(W3(eye)); controls.target.copy(W3([tgt[0], tgt[1], tz])); controls.update(); }
+    else { cam3.position.copy(W3(eyeV)); controls.target.copy(W3(tgtV)); controls.update(); }
   }
   swingApply();
   // grid centred under the scene; tag square; camera frustum

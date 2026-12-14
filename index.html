@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fast Eyes</title>
-<meta name="description" content="Fast Eyes: real-time body, head and hand tracking, objects and depth from an ordinary webcam, live in 3D, in the browser on the laptop's GPU (WebGPU). A magic-mirror 3D view that follows your head, a simulated robot arm, per-stage timings. Nothing is uploaded.">
+<meta name="description" content="Fast Eyes, an educational library for fast local AI perception: body, head and hand tracking, objects and depth from an ordinary webcam, live in 3D, in the browser on the laptop's GPU (WebGPU), with a simulated robot arm that stops for people. Nothing is uploaded.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;800&display=swap">
@@ -131,8 +131,12 @@ button.cta.on small { color: inherit; opacity: .85; }
 .s1pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 560px; min-width: 0; }
 .s1pick label { white-space: nowrap; }
 .s1pick select, .s1pick input { flex: 1 1 160px; width: auto; min-width: 0; padding: 5px 8px; font-size: 13px; }
-.s1pick #ytUrl { flex: 3 1 240px; font: 500 13px var(--f-mono); }
-.s1pick .ytpre { flex: 1 1 150px; max-width: 220px; }
+.s1pick #ytUrl { flex: 3 1 240px; font: 500 13px var(--f-mono); min-width: 200px; }
+.s1pick .ytpre { flex: 1 1 260px; max-width: 360px; }
+.s1pick #ytUrl { flex-basis: 220px; }
+.s1pick .s1conf { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.s1pick .s1conf b { color: var(--ink); font-weight: 600; }
+.s1pick .s1conf input { flex: none; width: 110px; padding: 0; }
 .s1pick .ytauto { display: flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; }
 .s1pick .ytauto input { flex: none; width: auto; padding: 0; margin: 0; }
 #ytStatus { flex-basis: 100%; min-height: 1.45em; }
@@ -362,28 +366,32 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 <div class="wrap">
   <header>
     <h1>Fast Eyes</h1>
-    <p>Real-time body, head and hand tracking from an ordinary webcam, with objects and depth, turned into a live 3D scene,
-      in this browser tab on your laptop's GPU (WebGPU). No install and no cloud: the picture is analysed here and nothing is
-      uploaded. Body and head pose take about 10 ms a frame (9.8 ms, YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026); the
-      numbers under the live view are measured in your own browser as it runs.</p>
+    <p><b>Fast Eyes is an educational library for teaching the foundations of fast, local AI perception</b>: the kind a robot or
+      any other physical AI needs when there is no internet and it has to act on its own sensors alone. This page shows how
+      a small model on a laptop finds people, their heads and hands, the things around them and how far away they are, in
+      a few milliseconds a frame (body and head pose 9.8 ms: YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026), so that a machine
+      can react safely, for example a robot arm that stops before it reaches a person.</p>
+    <p>It suits introductory AI courses that give students a low-cost robot kit such as the SO-101 arm: one sample project is
+      a robot that stops when someone comes too close. No kit? Try it with your webcam and the simulated arm below. Everything
+      runs in this browser tab on your GPU (WebGPU); nothing is uploaded.</p>
   </header>
 
   <figure class="hero" id="hero">
     <div class="herobox"><iframe id="heroVideo" src="https://www.loom.com/embed/b4614627067643348b1bb64cee46b510?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true"
       title="Fast Eyes demo video" allow="fullscreen; picture-in-picture; autoplay" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <figcaption class="note"><b class="fig">Figure 1.</b> <b>Demo</b> (test recording, Dec 2026): pose and head tracking on a webcam, the live 3D
-      view, then the simulated and real SO-101 robot arm. Try it yourself in section 1, one click below.</figcaption>
+      view, then the simulated and real SO-101 robot arm. Try it yourself in section 1, one click below. Work in progress:
+      a <a href="magic-mirror/">head-coupled 3D test page</a> (the screen as a window, Johnny Lee style).</figcaption>
   </figure>
 
   <section class="sec" id="ytSec" aria-labelledby="ytHead">
     <h2 class="sec" id="ytHead"><span class="secno">1.</span> Try it live: your webcam, a YouTube video or your screen</h2>
-    <p class="lede" style="margin:0"><b>One click on “Your webcam”</b> and the models run on it in this tab (nothing is uploaded). The
-      3D view on the right is a <b>magic mirror</b>: it follows your head, so move from side to side, or lean in, and the room
-      in 3D moves like the world behind a mirror. Any YouTube link works too. One analysis runs at a time; the robot
-      (section 2) has its own controls below.</p>
+    <p class="lede" style="margin:0"><b>One click on “Your webcam”</b> and the models run on it in this tab (nothing is uploaded):
+      you, your head and hands, the things around you and the room in 3D on the right, with the time each model takes
+      underneath. Any YouTube link works too. One analysis runs at a time; the robot (section 2) has its own controls below.</p>
     <div class="s1bar" id="s1Bar">
       <div class="s1go" role="group" aria-label="What to run it on">
-        <button id="s1Cam" type="button" class="cta on" title="Your webcam: body, head, hands and things in 3D, with the magic mirror">
+        <button id="s1Cam" type="button" class="cta on" title="Your webcam: body, head, hands and things in 3D">
           <span class="n">1</span>Your webcam</button>
         <button id="s1Yt" type="button" class="cta" title="Plays the YouTube video below and reads it through Chrome's “share this tab” (only the player is read): people in 3D, text below">
           <span class="n">2</span>YouTube video</button>
@@ -397,29 +405,30 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       <div class="s1pick">
         <label class="note" for="ytUrl">YouTube link for 2</label>
         <input id="ytUrl" type="url" value="https://www.youtube.com/watch?v=z1CdQ92FKuw" aria-label="A YouTube link: paste any (Enter loads it)" placeholder="Paste any YouTube link…" title="Paste any YouTube link (Enter loads it), then press 2">
-        <select id="ytPreset" class="ytpre" title="Or pick one from the lineup (with Autoplay on, each plays into the next)" aria-label="Or pick a video from the lineup">
+        <label class="note" for="ytPreset">Bookmarked URLs:</label>
+        <select id="ytPreset" class="ytpre" title="Bookmarked videos: picking one puts its link in the box (with Autoplay on, each plays into the next)">
           <optgroup label="Lineup (plays in this order)">
             <option value="https://www.youtube.com/watch?v=z1CdQ92FKuw" selected>Harlem Shake (Original Army Edition)</option>
-            <option value="https://www.youtube.com/watch?v=kqC0crq85L0" data-start="4">LeKiwi wrist cam: picking up bottles (Bonnie Liu)</option>
             <option value="https://www.youtube.com/watch?v=KR1GdNIHNGY" data-start="48">Stretch 3 gripper cam: fast grasping (Hello Robot)</option>
-            <option value="https://www.youtube.com/watch?v=5fS5a81FhyY" data-start="100" data-end="158">WARPED: wrist-camera robot rollouts (Harry Freeman)</option>
-            <option value="https://www.youtube.com/watch?v=50aj9z_81W4" data-end="23">LeKiwi wrist cam: autonomous bottle pickup (Bonnie Liu)</option>
-            <option value="https://www.youtube.com/watch?v=DaHaX00mwM8" data-start="3" data-end="98">UMI on a Budget: AR4 wrist cam (Di)</option>
             <option value="https://www.youtube.com/watch?v=csifG1AM5d8">Industrial Robotic Arms (TeleTec Electronics)</option>
+            <option value="https://www.youtube.com/watch?v=5fS5a81FhyY" data-start="100" data-end="158">WARPED: wrist-camera robot rollouts (Harry Freeman)</option>
+            <option value="https://www.youtube.com/watch?v=kqC0crq85L0" data-start="4">LeKiwi wrist cam: picking up bottles (Bonnie Liu)</option>
+            <option value="https://www.youtube.com/watch?v=DaHaX00mwM8" data-start="3" data-end="98">UMI on a Budget: AR4 wrist cam (Di)</option>
             <option value="https://www.youtube.com/watch?v=7tgZWzG4548">BEST HARLEM SHAKE COMPILATION ! (BEST VIDEOS)</option>
           </optgroup>
           <option value="">Your own link (typed in the box)</option>
         </select>
+        <label class="note s1conf" for="s1Conf" title="The page's one confidence (the Detector card's slider below is the same value): boxes and people below it are not shown. People use at least 0.40. In section 2 people always use 0.40, as the arm's people stop does.">Confidence ≥ <b class="mono" id="s1ConfVal">0.60</b>
+          <input id="s1Conf" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
         <label class="note ytauto" title="On: each video plays into the next in the lineup. Off: this video loops."><input type="checkbox" id="ytAuto" checked> Autoplay</label>
       </div>
       <div class="status" id="ytStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="s1opts" id="s1Opts" role="group" aria-label="What runs in section 1">
-      <label class="tg tgm" title="On the webcam the 3D view follows your head (the nearest person's eyes) like a mirror: move and the scene moves with you. Off, or with nobody in view: the view swings slowly round the scene. A drag takes the view; double-click it to give it back."><input type="checkbox" id="s1Magic" checked> Magic mirror</label>
-      <label class="tg" title="Show the webcam, and the 3D view with it, as a mirror (left and right swapped, as laptops do). The models always get the camera's own frame."><input type="checkbox" id="s1Mirror" checked> Mirror</label>
       <label class="tg" title="Depth model (Apple's Depth Pro 2 S): the room as 3D points and people at their real distance. Off: people are placed by their size."><input type="checkbox" id="s1Depth" checked> Depth</label>
       <label class="tg" title="Hands with fingers (MediaPipe), with a person in view"><input type="checkbox" id="s1Hands" checked> Hands</label>
       <label class="tg" title="The object detector (YOLOE-26n, 153 everyday classes): things as boxes, tracked in 3D"><input type="checkbox" id="s1Det" checked> Objects (YOLO)</label>
+      <label class="tg" title="Show the webcam, and the 3D view with it, as a mirror (left and right swapped, as laptops do). The models always get the camera's own frame."><input type="checkbox" id="s1Mirror" checked> Mirror</label>
       <label class="tg" title="Read text (PP-OCRv5 mobile). Off by default on the webcam, to keep the frame rate for tracking; on for a video or a screen."><input type="checkbox" id="s1Ocr"> Text (OCR)</label>
     </div>
     <figure class="yfig">
@@ -467,8 +476,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       <figcaption class="note"><b class="fig">Figure 2.</b> (a) The stream, with this page's reading over it (boxes, skeletons;
         on a video the page's own bar replaces YouTube's buttons, so they never get into the 3D view). (b) The live 3D view (drag
         to orbit, scroll to zoom, double-click to give the view back): people as mannequins, things as boxes, the room as points.
-        On the webcam it is a magic mirror: an off-axis view from your head's mirror image behind the screen, so it moves
-        as you move. Under the views: the time each model takes, live. A video or a webcam has no tag,
+        Under the views: the time each model takes, live. A video or a webcam has no tag,
         so distances are guesses, marked ASSUMED. With your screen (3) the right side lists the controls it finds instead.</figcaption>
     </figure>
     <p class="note" id="ytFallback" style="margin:0">Video unavailable in the player? Its owner allows it only on YouTube:
@@ -972,7 +980,7 @@ const MODELS = {
         files: ['models/yoloe26n-ui-1280x736.onnx'], names: 'models/yoloe26n-ui-640.names.json' },
   ui640: { name: 'YOLOE-26n UI fine-tune, 640×640', kind: 'ui', bytes: 9853363, conf: 0.25, iw: 640, ih: 640,
            files: ['models/yoloe26n-ui-640.onnx'], names: 'models/yoloe26n-ui-640.names.json' },
-  stock: { name: 'YOLOE-26n prompt-free, 153 everyday classes', kind: 'pf', iw: 640, ih: 640, bytes: 11280009, conf: 0.30,
+  stock: { name: 'YOLOE-26n prompt-free, 153 everyday classes', kind: 'pf', iw: 640, ih: 640, bytes: 11280009, conf: 0.60,
            files: ['models/yoloe26n-pf-everyday-640.onnx'], names: 'models/yoloe26n-pf-everyday-640.names.json' },
   full: { name: 'YOLOE-26n prompt-free, all 4,585 classes', kind: 'pf', iw: 640, ih: 640, bytes: 15667847, conf: 0.30,
           files: ['models/yoloe26n-pf-640.onnx.partaa', 'models/yoloe26n-pf-640.onnx.partab'], names: 'models/yoloe26n-pf-640.names.json' },
@@ -1223,7 +1231,7 @@ async function loadModelNow(key, tok) {
   $('kvBackend').textContent = epName(backend) + (gpuFail && backend === 'wasm' ? ` (WebGPU failed: ${gpuFail})` : '');
   $('kvModel').textContent = `${m.name}, ${(m.bytes / 1e6).toFixed(1)} MB`;
   $('promptOpts').hidden = m.kind !== 'prompt';
-  $('conf').value = m.conf; $('confVal').textContent = m.conf.toFixed(2);
+  const cf = confPicked[modelKey] ?? m.conf; $('conf').value = cf; $('confVal').textContent = cf.toFixed(2); confSync();   // the value picked by hand for this model, else its default
   buildChips(); updateFilter(); syncDispUI();
   status(`Ready: ${m.name} on ${ep2name(backend)}${gpuFail && backend === 'wasm' ? ` (WebGPU failed in this browser: ${gpuFail}; WASM is slower)` : ''}.`);
 }
@@ -1449,14 +1457,22 @@ function tag(text, x, y, fs, bg, fg, k, H) {     // a filled label with its top-
    turns the pointer back) stays the camera's own. §2's webcam (Fig. 4a) and §1's webcam (2) only: not a back camera,
    a screen, a video or the wrist camera. */
 let mirrorCam = lsGet('fasteyes.mirror') !== '0';
-let s1OcrCam = false, viewPicked = false;                         // §1's Text switch on the webcam; the 3D view mode picked by hand
-/* The 3D view follows the picture: mirrored when the webcam is shown mirrored (either section), and in §1 on the webcam
-   the magic mirror (its switch). Both are display only (world.js: setMirror, setMagic). Run with runUi. */
+let s1OcrCam = false, viewPicked = false;
+/* One confidence for the page: the Detector card's slider (#conf); §1's is a view of it. A value moved by hand is kept for
+   that model across reloads of it (confPicked). People (the pose model) take it in section 1, never below 0.40; in
+   section 2 people stay at 0.40 (the arm's people stop reads them). */
+const confPicked = {};
+function confSync() {
+  const v = parseFloat($('conf').value); $('s1Conf').value = v; $('s1ConfVal').textContent = v.toFixed(2);
+  if (world.mod && world.mod.setOptions) world.mod.setOptions({ poseMin: active === 'yt' ? v : 0 });
+}                         // §1's Text switch on the webcam; the 3D view mode picked by hand
+/* The 3D view follows the picture: mirrored when the webcam is shown mirrored (either section). Display only (world.js:
+   setMirror; setMagic stays off here). Run with runUi. */
 function view3Ui() {
   if (!world.mod || !world.mod.setMirror) return;
   const cam = active === 'yt' ? yt.mode === 'cam' : mainSrc.kind === 'cam';
   world.mod.setMirror(mirrorCam && cam);
-  world.mod.setMagic(active === 'yt' && yt.mode === 'cam' && $('s1Magic').checked);   // the viewer's head: the webcam only (a video's people are not the viewer)
+  world.mod.setMagic(false);                                     // the head-coupled view is on its own test page for now (magic-mirror/)
 }
 function mirrored(c) {
   const st = !mirrorCam ? null : c === mainView ? (mainSrc.kind === 'cam' ? stream : null) : c === ytView ? (yt.mode === 'cam' ? yt.stream : null) : null;
@@ -2339,7 +2355,7 @@ function setActive(to) {
   view = to === 'yt' ? ytView : mainView; vctx = view.getContext('2d');
   $('worldFig').textContent = to === 'yt' ? 'Fig. 2b' : 'Fig. 4b';
   if (!viewPicked) $('wViewMode').value = to === 'yt' ? 'camera' : 'behind';   // §2: from behind and above, the person and the arm side by side
-  if (world.mod) { world.mod.stop('a new source'); world.mod.resetCalibration('a new source'); world.mod.setOptions({ poseTiles: poseTiles(), view: $('wViewMode').value }); }
+  if (world.mod) { world.mod.stop('a new source'); world.mod.resetCalibration('a new source'); world.mod.setOptions({ poseTiles: poseTiles(), view: $('wViewMode').value, poseMin: to === 'yt' ? parseFloat($('conf').value) : 0 }); }
   view3Ui();
   // the robot arm belongs to section 2's scene: out of the 3D view while a YouTube video has it (arming waits meanwhile)
   if (world.mod && arm.mod && $('armOn').checked) { arm.mod.setVisible(to !== 'yt'); world.mod.setArm(to === 'yt' ? null : arm.mod); }
@@ -2786,7 +2802,7 @@ async function ytTakeOver() {
   return true;
 }
 function s1Running() {
-  return yt.mode === 'cam' ? `Running on your webcam: you, your hands and things in 3D on the right${$('s1Magic').checked ? ', a magic mirror: move your head' : ''}. Pause stops the models.`
+  return yt.mode === 'cam' ? 'Running on your webcam: you, your hands and things in 3D on the right, the time each model takes below. Pause stops the models.'
     : yt.mode === 'screen' ? 'Running on your screen: the controls found are on the right (dangerous ones in red), the text below. Pause stops the models.'
     : yt.mode === 'tab' ? 'Running on the shared YouTube tab: the scene in 3D on the right (people as mannequins), any text it reads below. Pause stops the models.'
     : 'Running on the video: the scene in 3D on the right (people as mannequins), any text it reads below. Pause stops the models; the video plays on.';
@@ -3051,6 +3067,7 @@ function worldOpts() {
   return { tagSide: Math.max(0.02, parseFloat($('wTag').value) / 100 || 0.16), camH: Math.max(0.1, parseFloat($('wCamH').value) || 1.2),
            depthEvery: parseInt($('wEvery').value, 10) || 2, depthSize: $('wSize').value, depthModel: $('wDepthModel').value, depthMem: +$('wDepthMem').value || 4,
            staticS: Math.max(0.5, parseFloat($('wStatic').value) || 1.5), zone, band, zoneShow: $('wZoneOn').checked, cloud: $('wCloud').checked,
+           poseMin: active === 'yt' ? parseFloat($('conf').value) : 0,   // people: §1 takes the page's confidence (at least 0.40); §2 stays at 0.40 (the arm's people stop)
            depthOn: $('wDepth').checked, view: $('wViewMode').value, labels: $('wLabels').value, mapOn: $('wMap').checked, wristHfov: Math.min(150, Math.max(40, +$('wWristFov').value || 90)),
            pointScale: +$('wPtSize').value || 1, pointAlpha: +$('wPtAlpha').value || 0.9, cloudStep: +$('wPtStep').value === 1 ? 1 : 2, maskPeople: $('wMaskPeople').checked,
            poseTiles: poseTiles(), memOn: $('wMem').checked, memPeople: $('wMemPeople').checked, memShow: $('wMemShow').value, memForgetS: memForgetS(),
@@ -3075,7 +3092,7 @@ async function setWorld(on, forS1) {                             // forS1: secti
   if (ocr.mode !== 'off' && active === 'main') { world.prevMode = ocr.mode; await setMode('off'); }   // section 1 keeps reading text with it (throttled)
   try {
     if (!world.mod) {
-      world.loading = world.loading || import('./world.js?v=2026-12-14b').then(async m => {
+      world.loading = world.loading || import('./world.js?v=2026-12-14c').then(async m => {
         await m.init({ ort, lock, fetchInto, ensureRuntime, epOrder, gpuGuard, ep2name, status, fps: fpsNow, peopleFallback,
                        camLabel: () => { const st = active === 'yt' ? (yt.mode === 'cam' ? yt.stream : null) : (camLive ? stream : null), tr = st && st.getVideoTracks()[0]; return tr ? tr.label || '' : ''; } },
                      { canvas: $('worldCanvas'), hud: $('worldHud'), msg: $('worldMsg'), calib: $('worldCalib'), visible: () => world.on && !document.hidden });
@@ -4173,8 +4190,7 @@ $('cbMirror').addEventListener('change', e => { mirrorCam = e.target.checked; ls
    for Objects and Text a §1-only choice. The Text switch is remembered for the webcam only (off by default there). */
 $('s1Mirror').checked = mirrorCam;
 $('s1Mirror').addEventListener('change', e => { $('cbMirror').checked = e.target.checked; $('cbMirror').dispatchEvent(new Event('change')); });
-$('s1Magic').checked = lsGet('fasteyes.magic') !== '0';
-$('s1Magic').addEventListener('change', e => { lsSet('fasteyes.magic', e.target.checked ? '' : '0'); if (e.target.checked) { yt.dragged = false; if (world.mod) world.mod.resetView(); } view3Ui(); if (yt.running && yt.mode === 'cam') ytSay(s1Running()); });
+if (!MOBILE) $('wDepth').checked = true;                         // depth points on by default on a computer (section 2's bar shows it ticked)
 $('s1Depth').checked = $('wDepth').checked || !MOBILE;
 $('s1Depth').addEventListener('change', e => { if ($('wDepth').checked !== e.target.checked && (active === 'yt' || !running)) { $('wDepth').checked = e.target.checked; $('wDepth').dispatchEvent(new Event('change')); } });
 $('wDepth').addEventListener('change', () => { if (active === 'yt' || !running) $('s1Depth').checked = $('wDepth').checked; });
@@ -4267,7 +4283,8 @@ $('nativeOn').addEventListener('change', async () => {
   }
   showStats(true);
 });
-$('conf').addEventListener('input', () => { $('confVal').textContent = parseFloat($('conf').value).toFixed(2); if (stillIdle()) runStill(still, 'Image'); });
+$('conf').addEventListener('input', () => { $('confVal').textContent = parseFloat($('conf').value).toFixed(2); confPicked[modelKey] = parseFloat($('conf').value); confSync(); if (stillIdle()) runStill(still, 'Image'); });
+$('s1Conf').addEventListener('input', () => { $('conf').value = $('s1Conf').value; $('conf').dispatchEvent(new Event('input')); });
 $('classFilter').addEventListener('input', () => { updateFilter(); if (stillIdle()) runStill(still, 'Image'); });
 $('btnReset').addEventListener('click', () => { resetStats('Reset button'); showStats(true); });
 $('btnCopy').addEventListener('click', async () => {

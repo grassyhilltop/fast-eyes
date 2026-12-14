@@ -1,7 +1,22 @@
 # fast-eyes
 
-Fast computer vision in the browser: webcam (or a video, or a shared screen) to people, hands, things and depth in 3D,
-live, on the laptop's GPU through WebGPU. No install, nothing uploaded.
+Fast Eyes is an educational library for the foundations of fast, local AI perception, as a robot or other physical AI
+needs it with no internet: webcam (or a video, or a shared screen) to people, heads, hands, things and depth in 3D, live,
+on the laptop's GPU through WebGPU, with a simulated (or real) SO-101 arm that stops for people. No install, nothing
+uploaded.
+
+## Measured speed
+
+On the live page, Apple M5 Max, Chrome (version not recorded), 14 Dec 2026, one person at a desk, webcam:
+
+| Where | Body + head (YOLO26n-pose) | Objects (YOLOE-26n) | Depth (Depth Pro 2 S, 4 frames, every 2nd frame) | Hands (MediaPipe) | Whole frame | Rate |
+|---|---|---|---|---|---|---|
+| Section 1 readout (medians per run; frame median, 200 frames) | 8.6 ms | 9.5 ms | 31 ms | 2.6 ms a frame on average | 43 ms median, 37.0 ms mean | 24 fps |
+| Section 2 HUD (with the simulated arm) | 9.3 ms | 9.8 ms (masks) | 31.0 ms | | | 23.8 fps |
+
+Earlier (Dec 2026, same machine): body and head pose 9.8 ms, 28 fps without the arm. Inference times include the GPU work
+and reading the result back. Machines without WebGPU fall back to WebAssembly on the CPU, which is far slower (a cloud
+VM with no GPU: about 450-700 ms a frame).
 
 **Live page:** https://grassyhilltop.github.io/fast-eyes/
 
@@ -42,9 +57,24 @@ in `index.html` when you change it.
 * **3D view mirror:** when the webcam is shown mirrored, the 3D view is mirrored too (both sections). Done in the
   projection only (`world.js` `view3`, `setMirror`): no object's matrix changes, so the arm's kinematics and its stops
   are untouched. Labels are flipped back to read the right way; drags follow the hand.
-* **Magic mirror (section 1, webcam):** the drawn camera follows the viewer's head (the nearest person's eyes from
-  YOLO26n-pose) with an off-axis projection through a virtual window in the webcam's screen plane, from the head's
-  mirror image behind it (`world.js` `magicPose`). Nobody in view for 1.2 s, or the switch off: the slow orbit as before.
-  A drag takes the view; double-click gives it back. Tune it from the console: `world.mod.magicTune({ gain: 2, d0: 0.65 })`.
+* **Magic mirror:** first tried in section 1's 3D view (`world.js` `magicPose`, off on the main page since round 2); it
+  now lives on its own test page, `magic-mirror/` (below). A drag takes the 3D view; double-click gives it back.
 * **Section 2:** the 3D view starts "from behind and above" (unless picked by hand), so the person and the simulated
   arm are both in view; with the mirror the arm is on the left, as in the webcam.
+
+## Round 2 (14 Dec 2026)
+
+* Section 1: no magic mirror switch; the switches are Depth, Hands, Objects (YOLO), Mirror, Text (OCR). YouTube: the
+  bookmarked lineup (Harlem Shake, Stretch 3, industrial arms, WARPED, LeKiwi, UMI on a Budget, the Harlem Shake
+  compilation) beside the link box, and a confidence slider.
+* One confidence: section 1's slider is a view of the Detector card's. A value set by hand stays when the model reloads.
+  The everyday YOLOE's default is now 0.60. People (YOLO26n-pose) take the same value in section 1, never below 0.40;
+  in section 2 they stay at 0.40, because the arm's people stop reads them. Why 0.60: on YouTube thumbnail frames
+  (480x360) the pose model scored bottles and a basket in the LeKiwi clips as people at 0.41, 0.56 and 0.59, and the
+  everyday YOLOE at up to 0.52; Harlem Shake's dancers mostly score 0.63 or more (0.5 and 0.6 keep the same dancers
+  but one).
+* Header: what Fast Eyes is for (teaching fast local perception for physical AI; the SO-101 stop-for-people project).
+* Section 2: the depth points are on by default; the 3D view is head-on from behind the webcam, pulled back so the
+  person and the arm are both in view.
+* `magic-mirror/`: the head-coupled 3D test page (a Johnny Lee style tube with targets behind the screen, objects, a
+  room, and Sketchfab models).
