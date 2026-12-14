@@ -3285,6 +3285,7 @@ export function draw2d(ctx, k = 1) {
 }
 
 /* ---------- the 3D panel ---------- */
+let camR = null, flipNow = false;
 let renderer = null, scene = null, cam3 = null, controls = null, grid = null, tagMesh = null, frustum = null, dirty = true, userMovedView = false, raf = 0, running3 = false;
 let zoneDirty = true, zoneLines = null, zoneFill = null;
 const objMeshes = new Map();
@@ -3367,14 +3368,22 @@ function setupScene() {
   zoneFill = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xeab308, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })); scene.add(zoneFill);
   controls = new OrbitControls(cam3, el.canvas); controls.enableDamping = true; controls.dampingFactor = 0.12;
   controls.addEventListener('start', () => { userMovedView = true; });
+  camR = new THREE.PerspectiveCamera(50, 16 / 9, 0.05, 200);       // what is drawn: cam3, then the magic window and the mirror (view3)
+  // the mirror flips the picture, so a drag turns and pans the other way round: the scene still follows the hand
+  { const rl = controls._rotateLeft, pl = controls._panLeft;
+    if (typeof rl === 'function') controls._rotateLeft = function (a) { return rl.call(this, mirror3 ? -a : a); };
+    if (typeof pl === 'function') controls._panLeft = function (d, m) { return pl.call(this, mirror3 ? -d : d, m); }; }
+  // the mirror's render: clip x negated, so the faces' winding flips for that render only (state.setMaterial's frontFaceCW)
+  { const st = renderer.state, sm = st.setMaterial; st.setMaterial = (m, cw) => sm(m, flipNow ? !cw : cw); }
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
   el.canvas.addEventListener('pointermove', e => {          // labels on hover: the thing under the pointer
     const r = el.canvas.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(ptr, cam3);
+    ray.setFromCamera(ptr, camR || cam3);                   // the camera drawn (the magic window, the mirror)
     const hit = ray.intersectObjects([...objMeshes.values()].map(m => m.box).filter(b => b.visible), false)[0];
     const id = hit ? hit.object.userData.id : null; if (id !== S.hoverObj) { S.hoverObj = id; dirty = true; }
   });
   el.canvas.addEventListener('pointerleave', () => { S.hoverObj = null; });
+  el.canvas.addEventListener('dblclick', () => resetView());      // after a drag: the automatic view (and the magic window) again
   controls.addEventListener('change', () => { dirty = true; });
   new ResizeObserver(() => { const r = el.canvas.getBoundingClientRect(); if (r.width > 0) { renderer.setSize(r.width, r.height, false); cam3.aspect = r.width / r.height; cam3.updateProjectionMatrix(); dirty = true; } }).observe(el.canvas);
   cam3.position.set(0, 2.2, 4.5); controls.target.set(0, 0.8, 0);
@@ -3840,6 +3849,86 @@ function placeView() {
   frustum.geometry.setFromPoints(pts);
 }
 
+/* ---------- the mirror and the magic window (fast-eyes page) ----------
+   Mirror: the 3D view flipped left-right, like the mirrored webcam beside it, in the projection only (clip x negated, the
+   faces' winding flipped for that render). No object's matrix changes, so the arm's kinematics, the people stop and
+   every number read from the scene are untouched. Labels are flipped back to read the right way round, and a drag
+   turns and pans the way the hand moves.
+   Magic window: the drawn camera (camR) follows the viewer's head, the nearest person's eyes (else nose, else ears) from
+   the pose tracks, with an off-axis projection through a fixed virtual window in the webcam's screen plane. The eye sits
+   at the head's mirror image behind that plane, so with the mirror on the 3D view behaves like a real mirror: lean
+   left and you see further round to the right, come closer and more of the room shows. The window is sized so that a
+   head 0.65 m away, straight in front, sees the webcam's own field of view. With nobody in view for 1.2 s it eases back
+   (0.35 s) to the ordinary view (the slow orbit in section 1); a drag hands the view to the viewer until it is reset.
+   Display only: nothing here is read by the arm or its stops. */
+const MIRROR_X = new THREE.Matrix4().makeScale(-1, 1, 1);
+let mirror3 = false;
+const magic = { on: false, a: 0, f: null, seenAt: -1e9, lastT: 0, head: null, pose: null, gain: 1.35, d0: 0.65 };
+export function setMirror(on) {
+  on = !!on; if (on === mirror3) return;
+  mirror3 = on; if (scene) scene.traverse(o => { if (o.isSprite) labelFlip(o); }); dirty = true;
+}
+export function setMagic(on) {
+  on = !!on; if (on === magic.on) return;
+  magic.on = on; magic.f = null; magic.head = null; if (on) { userMovedView = false; swingAcc = 0; swingFocus = null; } dirty = true;
+}
+export function magicState() { return { on: magic.on, a: +magic.a.toFixed(3), head: magic.head && magic.head.map(v => +v.toFixed(3)), mirror: mirror3, dragged: userMovedView }; }
+function labelFlip(sp) { const t = sp.material && sp.material.map; if (!t) return; t.repeat.x = mirror3 ? -1 : 1; t.offset.x = mirror3 ? 1 : 0; }
+// the head nearest the webcam, in world coordinates (null: nobody): this frame's people (unsmoothed, so the view lags the
+// head by one filter only, magicPose's), else the smoothed tracks
+function magicHead(camW) {
+  let best = null, bd = Infinity;
+  const fresh = S.poseT != null && now() - S.poseT < 500, src = fresh && S.people.some(p => p.w) ? S.people.map(p => p.w) : S.tracks.map(t => t && t.j);
+  for (const j of src) {
+    if (!j) continue;
+    const h = j[1] && j[2] ? mul(add(j[1], j[2]), 0.5) : j[0] ? j[0] : j[3] && j[4] ? mul(add(j[3], j[4]), 0.5) : j[3] || j[4];
+    if (!h) continue;
+    const d = norm(sub(h, camW)); if (d > 0.15 && d < 6 && d < bd) { bd = d; best = h; }
+  }
+  return best;
+}
+// the magic window's camera for a head at h (world): { pos, quat, P } in three.js
+function magicPose(h, camW, tS) {
+  const fw = unit(sub(toWorld([0, 0, 1]), camW)), up0 = [0, 0, 1];
+  let rt = cross(fw, up0); if (norm(rt) < 1e-3) rt = [1, 0, 0]; rt = unit(rt);
+  const up = unit(cross(rt, fw));                                 // level: no roll, whatever the webcam's
+  const v = sub(h, camW);
+  if (!magic.f) magic.f = [new OneEuro(1.0, 3.0), new OneEuro(1.0, 3.0), new OneEuro(0.5, 1.5)];
+  const hx = magic.f[0].f(dot(v, rt), tS), hy = magic.f[1].f(dot(v, up), tS), hz = magic.f[2].f(dot(v, fw), tS);
+  magic.head = [hx, hy, hz];
+  const g = magic.gain, ex = Math.max(-0.6, Math.min(0.6, g * hx)), ey = Math.max(-0.45, Math.min(0.45, g * hy)), dz = Math.max(0.3, Math.min(1.6, hz));
+  const K = S.K, hfov = K ? 2 * Math.atan(K.W / 2 / K.f) : 70 * Math.PI / 180, r = el.canvas.getBoundingClientRect();
+  const aspect = r.width > 0 && r.height > 0 ? r.width / r.height : 16 / 9;
+  const ww = 2 * magic.d0 * Math.tan(Math.min(1.75, hfov * 1.05) / 2), wh = ww / aspect, n = 0.05, k = n / dz;
+  const eye = add(add(add(camW, mul(rt, ex)), mul(up, ey)), mul(fw, -dz));
+  const P = new THREE.Matrix4().makePerspective((-ww / 2 - ex) * k, (ww / 2 - ex) * k, (wh / 2 - ey) * k, (-wh / 2 - ey) * k, n, 200);
+  const X = W3(rt), Y = W3(up), Z = W3(mul(fw, -1));
+  const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+  return { pos: W3(eye), quat, P };
+}
+// the camera drawn this frame: cam3 (the orbit, the placement, a drag), eased into the magic window, then the mirror
+function view3() {
+  const tS = now() / 1000, dt = Math.min(0.1, Math.max(0, tS - (magic.lastT || tS))); magic.lastT = tS;
+  cam3.updateMatrixWorld(); cam3.updateProjectionMatrix();
+  camR.position.copy(cam3.position); camR.quaternion.copy(cam3.quaternion); camR.projectionMatrix.copy(cam3.projectionMatrix);
+  let want = 0;
+  if (magic.on && !userMovedView && S.calib && S.calib.Rw && S.K) {
+    const camW = toWorld([0, 0, 0]), h = magicHead(camW);
+    if (h) { magic.seenAt = tS; magic.pose = magicPose(h, camW, tS); }
+    if (tS - magic.seenAt < 1.2 && magic.pose) want = 1;
+  }
+  if (!want && magic.a === 0) magic.f = null;                     // the filter starts afresh with the next person
+  magic.a += (want - magic.a) * Math.min(1, dt / 0.35); if (magic.a < 0.002) magic.a = 0; if (magic.a > 0.998) magic.a = 1;
+  if (magic.a > 0 && magic.pose) {
+    const a = magic.a, M = magic.pose, e = camR.projectionMatrix.elements, f = M.P.elements;
+    camR.position.lerp(M.pos, a); camR.quaternion.slerp(M.quat, a);
+    for (let i = 0; i < 16; i++) e[i] += (f[i] - e[i]) * a;
+  }
+  if (mirror3) camR.projectionMatrix.premultiply(MIRROR_X);
+  camR.projectionMatrixInverse.copy(camR.projectionMatrix).invert();
+  camR.updateMatrixWorld();
+}
+
 class Mannequin {
   constructor(ghost = false) {         // ghost: a remembered person hidden now (one grey see-through material)
     this.ghost = ghost; const B = ghost ? GHOST : GREY, Jm = ghost ? GHOST_JOINT : JOINT;
@@ -4279,7 +4368,7 @@ const LABEL_W = [320, 448, 576, 704, 832, 960];
 function makeLabel() {
   const c = document.createElement('canvas'); c.width = 320; c.height = 48;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true }));
-  sp.scale.set(0.72, 0.108, 1); sp.renderOrder = 10; sp.userData = { c, text: '' }; return sp;
+  sp.scale.set(0.72, 0.108, 1); sp.renderOrder = 10; sp.userData = { c, text: '' }; labelFlip(sp); return sp;
 }
 function setLabel(sp, text, bg) {
   if (sp.userData.text === text) return;
@@ -4288,7 +4377,7 @@ function setLabel(sp, text, bg) {
   if (tw > cw) S.labelCut = (S.labelCut || 0) + 1;
   if (c.width !== cw) {
     c = document.createElement('canvas'); c.width = cw; c.height = 48; sp.userData.c = c;
-    sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true;
+    sp.material.map.dispose(); sp.material.map = new THREE.CanvasTexture(c); sp.material.needsUpdate = true; labelFlip(sp);
     sp.scale.set(0.72 * cw / 320, 0.108, 1); sp.center.set(0.5 * 320 / cw, 0.5);
     g = c.getContext('2d'); g.font = '600 26px ui-monospace, Menlo, monospace';
   }
@@ -4417,7 +4506,8 @@ function loop3() {
   controls.update();
   updateFog();
   const tr = now();
-  renderer.render(scene, cam3);
+  view3();
+  flipNow = mirror3; try { renderer.render(scene, camR); } finally { flipNow = false; }
   // T.wRoomUp: the swap plus what this render took over a render with no upload (the GPU upload happens inside it)
   const rMs = now() - tr;
   if (up >= 0) { S.room.upMs = up + Math.max(0, rMs - (S.renderBase || 0)); rec('wRoomUp', S.room.upMs); }
@@ -4595,6 +4685,6 @@ function dsLogFrame(ppl) {
 export function snap3d(mode) {
   if (!renderer) return null;
   const keep = S.opt.people; S.opt.people = mode;
-  try { drawPeople(); controls.update(); renderer.render(scene, cam3); return renderer.domElement.toDataURL('image/png'); }
+  try { drawPeople(); controls.update(); view3(); flipNow = mirror3; try { renderer.render(scene, camR); } finally { flipNow = false; } return renderer.domElement.toDataURL('image/png'); }
   finally { S.opt.people = keep; drawPeople(); dirty = true; }
 }

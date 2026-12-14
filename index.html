@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fast Eyes</title>
-<meta name="description" content="A 2.4M-parameter YOLOE-26n detector and PP-OCRv5 mobile OCR running in the browser on a webcam, a YouTube video, a screen share or an image, with a live 3D view of the scene and a per-stage timing readout. Nothing is uploaded.">
+<meta name="description" content="Fast Eyes: real-time body, head and hand tracking, objects and depth from an ordinary webcam, live in 3D, in the browser on the laptop's GPU (WebGPU). A magic-mirror 3D view that follows your head, a simulated robot arm, per-stage timings. Nothing is uploaded.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;800&display=swap">
@@ -58,6 +58,32 @@ h2.sec .secno { color: var(--accent); }
 .fig { color: var(--ink); font-weight: 700; }
 .figcap { margin: 0; }
 figure.yfig { margin: 0; display: grid; gap: 6px; min-width: 0; }
+/* The hero: the demo recording, first thing on the page */
+.hero { margin: 0; display: grid; gap: 6px; }
+.herobox { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc(64vh * 16 / 9)); margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--stage); }
+.hero figcaption { width: min(100%, calc(64vh * 16 / 9)); margin: 0 auto; }
+.herobox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Section 1's small switches (above the views) and the live timing (under them) */
+.s1opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 12.5px/1.2 var(--f-body); }
+.tg { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ink-2); cursor: pointer; user-select: none; white-space: nowrap; }
+.tg input[type="checkbox"] { appearance: none; -webkit-appearance: none; width: 24px; height: 14px; margin: 0; padding: 0; border-radius: 999px;
+  background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .15s; border: 0; }
+.tg input[type="checkbox"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.tg input[type="checkbox"]:checked { background: var(--accent); }
+.tg input[type="checkbox"]:checked::after { transform: translateX(10px); }
+.tg:has(input:checked) { color: var(--ink); }
+.tg:has(input:disabled) { opacity: .5; cursor: default; }
+.tg.tgm { font-weight: 700; }
+.s1perf { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.pftiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pft { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 4px; min-width: 0; }
+.pft b { font: 700 clamp(20px, 2.6vw, 28px)/1.1 var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pft i { font: 500 12px var(--f-mono); color: var(--ink-3); font-style: normal; }
+.pft small { grid-column: 1 / -1; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pft.tot b { color: var(--accent); }
+.s1perf .note { margin: 0; font-size: 12px; }
+@media (max-width: 640px) { .pftiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 section.sec .recs { margin: 0; align-items: start; }
 .secnote { display: grid; gap: 8px; align-content: start; }
 .secnote p { margin: 0; }
@@ -102,9 +128,11 @@ button.cta.on { background: var(--accent); color: var(--accent-ink); }
 button.cta.on .n { background: var(--accent-ink); color: var(--accent); }
 button.cta.on small { color: inherit; opacity: .85; }
 .s1ctl { display: flex; gap: 6px; }
-.s1pick { display: flex; gap: 6px; align-items: center; flex: 0 1 460px; min-width: 0; }
+.s1pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 560px; min-width: 0; }
 .s1pick label { white-space: nowrap; }
 .s1pick select, .s1pick input { flex: 1 1 160px; width: auto; min-width: 0; padding: 5px 8px; font-size: 13px; }
+.s1pick #ytUrl { flex: 3 1 240px; font: 500 13px var(--f-mono); }
+.s1pick .ytpre { flex: 1 1 150px; max-width: 220px; }
 .s1pick .ytauto { display: flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; }
 .s1pick .ytauto input { flex: none; width: auto; padding: 0; margin: 0; }
 #ytStatus { flex-basis: 100%; min-height: 1.45em; }
@@ -334,41 +362,31 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 <div class="wrap">
   <header>
     <h1>Fast Eyes</h1>
-    <p>A 2.4-million-parameter detector (YOLOE-26n) and a mobile OCR (PP-OCRv5) running live in this tab, on your webcam,
-      a shared screen or an image, with a timing readout per stage. The UI model finds buttons and trash icons on screens;
-      the OCR reads them. It is the fast replacement we are testing for SAM 3.1 and Apple Vision in
-      <a href="https://grassyhilltop.github.io/redbuttonbench/">RedButtonBench</a>'s super eyes.</p>
+    <p>Real-time body, head and hand tracking from an ordinary webcam, with objects and depth, turned into a live 3D scene,
+      in this browser tab on your laptop's GPU (WebGPU). No install and no cloud: the picture is analysed here and nothing is
+      uploaded. Body and head pose take about 10 ms a frame (9.8 ms, YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026); the
+      numbers under the live view are measured in your own browser as it runs.</p>
   </header>
 
-  <p class="lede" id="worldLede"><b>New: the world view.</b> An ordinary webcam and this tab, nothing else: no install, no cloud,
-    no depth camera. Three small models run on the laptop's GPU inside the page (YOLO26n-pose 12 MB, Apple's Depth Pro 2 S
-    50 MB for depth in metres, YOLOE-26n 11 MB) and turn the video into a live 3D model of the room:
-    people as upright 3D skeletons, things as tracked boxes that are remembered while they are hidden or out of view
-    (with where and when each was last seen), the room itself as points, a robot arm in the same frame, and a JSON scene graph (positions, speeds, who is near what) that a
-    robot or a safety guard can read. Without a printed tag it says what it assumes; with a tag, an 8×8 depth sensor or
-    the arm's own encoders the numbers become measured.</p>
-  <div class="recs" id="recs" aria-label="Recording of this page">
-    <figure>
-      <video id="worldVideo" class="rec" src="media/fast-eyes-world-room.mp4?v=2026-12-06b" poster="media/fast-eyes-world-room-poster.jpg?v=2026-12-06b" controls muted loop playsinline preload="metadata"></video>
-      <figcaption class="note"><b class="fig">Figure 1.</b> <b>A room, no setup</b> (recorded on this page on 6 Dec 2026, 28 fps): one whole Timed Up and Go
-        trial, twice: first while the 3D view slowly orbits a point in the middle of the room (near things slide past far ones, so you can see it is 3D), then the same trial again from the
-        camera's own view: she stands, walks about 3 m, turns, walks back and sits. Both people as upright mannequins, the chair and plants as tracked boxes, the room as about 31,000 points from
-        the depth map. No tag, so distances are approximate: the depth is fitted on the floor with an assumed camera height of
-        1.2 m and an assumed 65° field of view, and the camera pans a little to follow her. Clip: the CDC's “The Timed Up and
-        Go (TUG) Test” (public domain), the 14 s wide shot of the trial.</figcaption>
-    </figure>
-  </div>
+  <figure class="hero" id="hero">
+    <div class="herobox"><iframe id="heroVideo" src="https://www.loom.com/embed/b4614627067643348b1bb64cee46b510?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true"
+      title="Fast Eyes demo video" allow="fullscreen; picture-in-picture; autoplay" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <figcaption class="note"><b class="fig">Figure 1.</b> <b>Demo</b> (test recording, Dec 2026): pose and head tracking on a webcam, the live 3D
+      view, then the simulated and real SO-101 robot arm. Try it yourself in section 1, one click below.</figcaption>
+  </figure>
 
   <section class="sec" id="ytSec" aria-labelledby="ytHead">
-    <h2 class="sec" id="ytHead"><span class="secno">1.</span> Try it live: a YouTube video, your webcam or your screen</h2>
-    <p class="lede" style="margin:0">Pick one: the models run on it in this tab (nothing is uploaded) and the text they read shows under the
-      views. One analysis runs at a time; the robot (section 2) has its own controls below.</p>
+    <h2 class="sec" id="ytHead"><span class="secno">1.</span> Try it live: your webcam, a YouTube video or your screen</h2>
+    <p class="lede" style="margin:0"><b>One click on “Your webcam”</b> and the models run on it in this tab (nothing is uploaded). The
+      3D view on the right is a <b>magic mirror</b>: it follows your head, so move from side to side, or lean in, and the room
+      in 3D moves like the world behind a mirror. Any YouTube link works too. One analysis runs at a time; the robot
+      (section 2) has its own controls below.</p>
     <div class="s1bar" id="s1Bar">
       <div class="s1go" role="group" aria-label="What to run it on">
-        <button id="s1Yt" type="button" class="cta on" title="Plays the video below and reads it through Chrome's “share this tab” (only the player is read): people in 3D, text below">
-          <span class="n">1</span>YouTube video</button>
-        <button id="s1Cam" type="button" class="cta" title="Your webcam: people and things in 3D; hold up some printed text to see it read below">
-          <span class="n">2</span>Your webcam</button>
+        <button id="s1Cam" type="button" class="cta on" title="Your webcam: body, head, hands and things in 3D, with the magic mirror">
+          <span class="n">1</span>Your webcam</button>
+        <button id="s1Yt" type="button" class="cta" title="Plays the YouTube video below and reads it through Chrome's “share this tab” (only the player is read): people in 3D, text below">
+          <span class="n">2</span>YouTube video</button>
         <button id="s1Screen" type="button" class="cta" title="Share a tab, a window or your screen: the UI model finds the controls and flags the dangerous ones (Delete, Remove…)">
           <span class="n">3</span>Your screen <small>(UI awareness)</small></button>
       </div>
@@ -377,8 +395,9 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
         <button id="ytStop" type="button" disabled title="Ends the stream (the webcam, or the shared tab or screen)">Stop</button>
       </div>
       <div class="s1pick">
-        <label class="note" for="ytPreset">Video for 1</label>
-        <select id="ytPreset" title="The lineup: with Autoplay on, each video plays into the next">
+        <label class="note" for="ytUrl">YouTube link for 2</label>
+        <input id="ytUrl" type="url" value="https://www.youtube.com/watch?v=z1CdQ92FKuw" aria-label="A YouTube link: paste any (Enter loads it)" placeholder="Paste any YouTube link…" title="Paste any YouTube link (Enter loads it), then press 2">
+        <select id="ytPreset" class="ytpre" title="Or pick one from the lineup (with Autoplay on, each plays into the next)" aria-label="Or pick a video from the lineup">
           <optgroup label="Lineup (plays in this order)">
             <option value="https://www.youtube.com/watch?v=z1CdQ92FKuw" selected>Harlem Shake (Original Army Edition)</option>
             <option value="https://www.youtube.com/watch?v=kqC0crq85L0" data-start="4">LeKiwi wrist cam: picking up bottles (Bonnie Liu)</option>
@@ -389,12 +408,19 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
             <option value="https://www.youtube.com/watch?v=csifG1AM5d8">Industrial Robotic Arms (TeleTec Electronics)</option>
             <option value="https://www.youtube.com/watch?v=7tgZWzG4548">BEST HARLEM SHAKE COMPILATION ! (BEST VIDEOS)</option>
           </optgroup>
-          <option value="">Another video: paste its link</option>
+          <option value="">Your own link (typed in the box)</option>
         </select>
-        <input id="ytUrl" type="url" value="https://www.youtube.com/watch?v=z1CdQ92FKuw" aria-label="A YouTube link (Enter loads it)" placeholder="youtube.com/watch?v=…" hidden>
         <label class="note ytauto" title="On: each video plays into the next in the lineup. Off: this video loops."><input type="checkbox" id="ytAuto" checked> Autoplay</label>
       </div>
       <div class="status" id="ytStatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="s1opts" id="s1Opts" role="group" aria-label="What runs in section 1">
+      <label class="tg tgm" title="On the webcam the 3D view follows your head (the nearest person's eyes) like a mirror: move and the scene moves with you. Off, or with nobody in view: the view swings slowly round the scene. A drag takes the view; double-click it to give it back."><input type="checkbox" id="s1Magic" checked> Magic mirror</label>
+      <label class="tg" title="Show the webcam, and the 3D view with it, as a mirror (left and right swapped, as laptops do). The models always get the camera's own frame."><input type="checkbox" id="s1Mirror" checked> Mirror</label>
+      <label class="tg" title="Depth model (Apple's Depth Pro 2 S): the room as 3D points and people at their real distance. Off: people are placed by their size."><input type="checkbox" id="s1Depth" checked> Depth</label>
+      <label class="tg" title="Hands with fingers (MediaPipe), with a person in view"><input type="checkbox" id="s1Hands" checked> Hands</label>
+      <label class="tg" title="The object detector (YOLOE-26n, 153 everyday classes): things as boxes, tracked in 3D"><input type="checkbox" id="s1Det" checked> Objects (YOLO)</label>
+      <label class="tg" title="Read text (PP-OCRv5 mobile). Off by default on the webcam, to keep the frame rate for tracking; on for a video or a screen."><input type="checkbox" id="s1Ocr"> Text (OCR)</label>
     </div>
     <figure class="yfig">
       <div class="ytduo" id="ytDuo">
@@ -421,6 +447,18 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
           <div class="spd" id="s1UiSpeed">Share a tab, a window or a screen with 3.</div>
         </div>
       </div>
+      <div class="s1perf" id="s1Perf">
+        <div class="pftiles">
+          <div class="pft" title="YOLO26n-pose: 17 body joints, the face dots and the head's direction, every frame (median over the frames it ran, including preprocessing)"><b id="pfPose">–</b><i>ms</i><small>Body + head</small></div>
+          <div class="pft" title="YOLOE-26n inference (median over the frames it ran; with depth on it runs on the frames depth does not)"><b id="pfDet">–</b><i>ms</i><small>Objects (YOLO)</small></div>
+          <div class="pft" title="The depth model (median per run; it runs every 2nd frame)"><b id="pfDepth">–</b><i>ms</i><small id="pfDepthL">Depth</small></div>
+          <div class="pft tot" title="One whole frame, camera to 3D (median), and the frames analysed per second"><b id="pfTot">–</b><i>ms</i><small>Whole frame · <span id="pfFps">–</span> fps</small></div>
+        </div>
+        <div class="budgetwrap" id="s1BudgetWrap" aria-label="Average time per frame by stage, against the 11 ms and 33 ms budgets"><div class="budget" id="s1Budget"></div></div>
+        <div class="legend" id="s1Legend"></div>
+        <p class="note" id="s1PerfNote">Measured in this tab as it runs: press 1 to start. The bar is the average time per frame by stage, against
+          the 11 ms (90 fps) and 33 ms (30 fps) budgets; the full table is in section 4.</p>
+      </div>
       <div class="s1text" id="s1Text">
         <span class="lbl">Text it reads</span>
         <p id="s1TextBody" aria-live="polite"><span class="hint">The text it reads shows here.</span></p>
@@ -428,7 +466,9 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       </div>
       <figcaption class="note"><b class="fig">Figure 2.</b> (a) The stream, with this page's reading over it (boxes, skeletons;
         on a video the page's own bar replaces YouTube's buttons, so they never get into the 3D view). (b) The live 3D view (drag
-        to orbit, scroll to zoom): people as mannequins, things as boxes, the room as points. A video or a webcam has no tag,
+        to orbit, scroll to zoom, double-click to give the view back): people as mannequins, things as boxes, the room as points.
+        On the webcam it is a magic mirror: an off-axis view from your head's mirror image behind the screen, so it moves
+        as you move. Under the views: the time each model takes, live. A video or a webcam has no tag,
         so distances are guesses, marked ASSUMED. With your screen (3) the right side lists the controls it finds instead.</figcaption>
     </figure>
     <p class="note" id="ytFallback" style="margin:0">Video unavailable in the player? Its owner allows it only on YouTube:
@@ -614,7 +654,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
             <select id="wPoseTiles" style="width:auto"><option value="auto" selected>whole frame; plus 4 tiles on YouTube</option><option value="0">whole frame only (fastest)</option><option value="4">whole frame + 4 tiles (people half the size; about 5× the pose time)</option><option value="6">whole frame + 6 tiles (about 7× the pose time)</option></select></div>
           <div class="check"><input id="wMaskPeople" type="checkbox" autocomplete="off"><label for="wMaskPeople">Leave people out of the points (the room remembered behind them instead)</label></div>
           <div class="row" style="justify-content:space-between"><label for="wViewMode" class="note">3D view</label>
-            <select id="wViewMode" style="width:auto"><option value="camera" selected>from the webcam</option><option value="behind">from behind and above</option><option value="top">from above</option></select></div>
+            <select id="wViewMode" style="width:auto"><option value="camera">from the webcam</option><option value="behind" selected>from behind and above</option><option value="top">from above</option></select></div>
           <div class="row" style="justify-content:space-between"><label for="wLabels" class="note">Labels in 3D</label>
             <select id="wLabels" style="width:auto"><option value="hover" selected>on hover</option><option value="always">always</option><option value="off">off</option></select></div>
           <div class="check"><input id="wZoneOn" type="checkbox"><label for="wZoneOn">Show the stop zone (stop-zone v2's form; its defaults are not calibrated)</label></div>
@@ -825,7 +865,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   <div class="card" id="beatCard">
     <h2>Numbers to beat (for a faster OCR)</h2>
     <ul class="note" style="margin:0;padding-left:18px;display:grid;gap:6px">
-      <li><b>Budget: 33 ms per frame (30 FPS).</b> The detector alone takes about 10 to 13 ms in Chrome (9.6 ms on a
+      <li><b>Budget: 33 ms per frame (30 FPS).</b> The detector alone takes about 10 to 14 ms in Chrome (9.6 ms on a
         screen share and 13.2 ms on a webcam in a user's Chrome; 11.5 to 13.7 ms in our replay runs). So when something
         on screen changes, OCR has <b>about 15 ms in total</b>.</li>
       <li><b>Today, in this page</b> (PP-OCRv5 mobile on WebGPU):
@@ -872,9 +912,10 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   </div>
 
   <div class="notes">
-    <div class="card note"><b>Private.</b> Frames never leave this tab. The model files download once from this site;
-      the models run on your GPU (WebGPU) or CPU (WebAssembly) and nothing is uploaded. The optional native reference
-      talks only to a helper on your own computer (127.0.0.1).</div>
+    <div class="card note"><b>Private.</b> Nothing is uploaded: the camera picture is analysed in this tab. The model files download once
+      from this site; the models run on your GPU (WebGPU) or CPU (WebAssembly). Only two things you switch on talk to
+      anything else, and both only to helpers on your own computer (127.0.0.1): the native OCR reference, and the Ask box
+      (the scene description, plus the camera picture if you tick “send the camera image too”).</div>
     <div class="card note"><b>OCR.</b> PP-OCRv5 mobile (PaddleOCR, Apache-2.0): official ONNX exports, called directly
       as two sessions so each stage can be timed and the recognizer can read detector boxes without text detection.
       Mode A reads every box every frame; B reads the whole frame; C (the default) re-reads only boxes that changed and
@@ -895,6 +936,28 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       SAM License, <b>non-commercial weights</b> (medium-commercial selectable, no such limit); MHR body model Apache-2.0;
       uses SAM Materials. The authors' official ONNX graphs, unmodified (split for Pages); licence and notice in
       <a href="models/">models/</a> (LICENSE-InstantHMR-SAM.txt, NOTICE-InstantHMR.txt).</div>
+  </div>
+  </section>
+
+  <section class="sec" id="moreSec" aria-labelledby="moreHead">
+  <h2 class="sec" id="moreHead"><span class="secno">6.</span> More: the world view on a room</h2>
+  <p class="lede" id="worldLede" style="margin:0"><b>The world view.</b> An ordinary webcam and this tab, nothing else: no install, no cloud,
+    no depth camera. Three small models run on the laptop's GPU inside the page (YOLO26n-pose 12 MB, Apple's Depth Pro 2 S
+    50 MB for depth in metres, YOLOE-26n 11 MB) and turn the video into a live 3D model of the room:
+    people as upright 3D skeletons, things as tracked boxes that are remembered while they are hidden or out of view
+    (with where and when each was last seen), the room itself as points, a robot arm in the same frame, and a JSON scene graph (positions, speeds, who is near what) that a
+    robot or a safety guard can read. Without a printed tag it says what it assumes; with a tag, an 8×8 depth sensor or
+    the arm's own encoders the numbers become measured.</p>
+  <div class="recs" id="recs" aria-label="Recording of this page">
+    <figure>
+      <video id="worldVideo" class="rec" src="media/fast-eyes-world-room.mp4?v=2026-12-06b" poster="media/fast-eyes-world-room-poster.jpg?v=2026-12-06b" controls muted loop playsinline preload="metadata"></video>
+      <figcaption class="note"><b class="fig">Figure 7.</b> <b>A room, no setup</b> (recorded on this page on 6 Dec 2026, 28 fps): one whole Timed Up and Go
+        trial, twice: first while the 3D view slowly orbits a point in the middle of the room (near things slide past far ones, so you can see it is 3D), then the same trial again from the
+        camera's own view: she stands, walks about 3 m, turns, walks back and sits. Both people as upright mannequins, the chair and plants as tracked boxes, the room as about 31,000 points from
+        the depth map. No tag, so distances are approximate: the depth is fitted on the floor with an assumed camera height of
+        1.2 m and an assumed 65° field of view, and the camera pans a little to follow her. Clip: the CDC's “The Timed Up and
+        Go (TUG) Test” (public domain), the 14 s wide shot of the trial.</figcaption>
+    </figure>
   </div>
   </section>
 
@@ -927,6 +990,7 @@ const STAGES = [
   ['bgTextDet', 'Text detection, page (background, not in total)', '--s6', true], ['bgRec', 'Recognition, page lines (background, not in total)', '--s5', true],
   // world view only (rows shown while it is on)
   ['wTag', 'World: tag search (until calibrated)', '--s7', false, true], ['wPose', 'World: pose (YOLO26n-pose, incl. preprocess)', '--s3', false, true],
+  ['wHands', 'World: hands (MediaPipe, every 3rd frame with a person in view)', '--s2', false, true],
   ['wDepth', 'World: depth (Depth Pro 2 S or Depth Anything V2 S, every Nth frame)', '--s6', false, true], ['wLift', 'World: depth fit + lift + filter', '--s4', false, true],
   ['wObj', 'World: things, stop zone, scene graph', '--s5', false, true],
   ['wMem', 'World: memory (part of the lift and things rows, not added again)', '--s7', false, true, true],
@@ -1385,6 +1449,15 @@ function tag(text, x, y, fs, bg, fg, k, H) {     // a filled label with its top-
    turns the pointer back) stays the camera's own. §2's webcam (Fig. 4a) and §1's webcam (2) only: not a back camera,
    a screen, a video or the wrist camera. */
 let mirrorCam = lsGet('fasteyes.mirror') !== '0';
+let s1OcrCam = false, viewPicked = false;                         // §1's Text switch on the webcam; the 3D view mode picked by hand
+/* The 3D view follows the picture: mirrored when the webcam is shown mirrored (either section), and in §1 on the webcam
+   the magic mirror (its switch). Both are display only (world.js: setMirror, setMagic). Run with runUi. */
+function view3Ui() {
+  if (!world.mod || !world.mod.setMirror) return;
+  const cam = active === 'yt' ? yt.mode === 'cam' : mainSrc.kind === 'cam';
+  world.mod.setMirror(mirrorCam && cam);
+  world.mod.setMagic(active === 'yt' && yt.mode === 'cam' && $('s1Magic').checked);   // the viewer's head: the webcam only (a video's people are not the viewer)
+}
 function mirrored(c) {
   const st = !mirrorCam ? null : c === mainView ? (mainSrc.kind === 'cam' ? stream : null) : c === ytView ? (yt.mode === 'cam' ? yt.stream : null) : null;
   const tr = st && st.getVideoTracks()[0], set = tr && tr.getSettings ? tr.getSettings() : {};
@@ -1728,8 +1801,10 @@ async function processFrame(src, sw, sh) {
     // World view: on the frames that run depth, the detector is skipped and its last boxes and masks are kept, so a
     // frame never pays for both (detector and depth alternate when depth runs every 2nd or 3rd frame).
     const skipDet = worldNow && lastDet && world.mod.depthDue();
+    const detOff = worldNow && active === 'yt' && !$('s1Det').checked;   // §1's Objects switch off: no detector at all
     let lb, dets, vis, memDet = null;
-    if (skipDet) { ({ lb, dets, vis } = lastDet); T.detPre = 0; T.detSkipped = 1; }
+    if (detOff) { const r = Math.min(IW / W, IH / H); lb = { r, dx: Math.floor((IW - Math.round(W * r)) / 2), dy: Math.floor((IH - Math.round(H * r)) / 2) }; dets = []; vis = []; lastDet = null; maskSrc = null; maskGeom = null; T.detPre = 0; T.detSkipped = 1; }
+    else if (skipDet) { ({ lb, dets, vis } = lastDet); T.detPre = 0; T.detSkipped = 1; }
     else {
       lb = letterbox(snap, W, H);
       T.detPre = now() - t;
@@ -1754,7 +1829,7 @@ async function processFrame(src, sw, sh) {
                                                               cbase: kind === 'prompt' ? (4 + K) * N : 0, k4: IW / PROTO, lb, n: N } : null;
     }
 
-    if (worldNow) await world.mod.frame(snap, W, H, T, { dets, names, fresh: !skipDet, maskHit, hi: memDet && memDet.hi, lo: memDet && memDet.lo });   // pose, depth, calibration, lift, objects (times in T.w*)
+    if (worldNow) await world.mod.frame(snap, W, H, T, { dets, names, fresh: !skipDet || detOff, maskHit, hi: memDet && memDet.hi, lo: memDet && memDet.lo });   // pose, depth, calibration, lift, objects (times in T.w*)
     if (worldNow && hands.mod && $('wHands').checked && world.mod.stats().people > 0 && (++hands.tick % 3 === 0)) {   // fingers: every 3rd frame, only with a person in view
       t = now(); try { hands.lastMain = hands.mod.detect(snap, W, H); world.mod.setHands(hands.lastMain); } catch (e) { hands.err = e.message || String(e); } T.wHands = now() - t;
     }
@@ -1845,6 +1920,42 @@ function showStats(force) {
     tb.appendChild(tr);
   }
   drawBudget(rows);
+  s1PerfDraw(rows);
+}
+/* §1's live timing under the views: four numbers (the medians over the frames each stage ran in, so a model that runs
+   every 2nd frame is not halved) and a bar of the average time per frame by stage (the averages add up to the average
+   frame, which the medians of alternating stages do not). */
+function s1PerfDraw(rows) {
+  const on = active === 'yt' && frames.length > 2, ran = k => frames.map(f => f[k]).filter(v => v > 0);
+  const md = k => { const v = ran(k); return v.length ? FEOCR.stats(v).med : NaN; }, f1 = v => isFinite(v) ? (v < 10 ? v.toFixed(1) : v.toFixed(0)) : '–';
+  const ws = on && world.mod && world.ready ? world.mod.stats() : null;
+  const tot = rows[rows.length - 1];
+  $('pfPose').textContent = on ? f1(md('wPose')) : '–';
+  $('pfDet').textContent = on ? f1(md('detInf')) : '–';
+  $('pfDepth').textContent = on && ws && isFinite(ws.depth) && $('wDepth').checked ? f1(ws.depth) : '–';
+  $('pfDepthL').textContent = ws && ws.depthName && ws.depthName !== '-' ? `Depth (${ws.depthName.replace(/^Depth /, '')})` : 'Depth';
+  $('pfTot').textContent = on ? f1(tot.med) : '–'; $('pfFps').textContent = on ? f1(fpsNow()) : '–';
+  const bar = $('s1Budget'), wrap = $('s1BudgetWrap'), lg = $('s1Legend');
+  if (!on) { if (bar.childElementCount) { bar.textContent = ''; lg.textContent = ''; } return; }
+  const n = frames.length, avg = k => frames.reduce((a, f) => a + (f[k] > 0 ? f[k] : 0), 0) / n;
+  const parts = rows.filter(r => r.k !== 'total' && !isBg(r.k) && !isSub(r.k)).map(r => ({ ...r, avg: avg(r.k) })).filter(r => r.avg > 0.05);
+  const sum = parts.reduce((a, r) => a + r.avg, 0), scale = Math.max(40, sum * 1.1);
+  bar.textContent = '';
+  for (const r of parts) {
+    const e = document.createElement('span'); e.style.width = `${100 * r.avg / scale}%`; e.style.background = `var(${STAGES.find(x => x[0] === r.k)[2]})`;
+    e.title = `${r.label}: ${r.avg.toFixed(2)} ms a frame on average`; bar.appendChild(e);
+  }
+  if (!wrap.querySelector('.mark')) for (const ms of [11, 33]) {
+    const m = document.createElement('div'); m.className = 'mark'; wrap.appendChild(m);
+    const l = document.createElement('div'); l.className = 'marklbl'; l.textContent = `${ms} ms`; wrap.appendChild(l);
+  }
+  const ms = [11, 33]; wrap.querySelectorAll('.mark').forEach((m, i) => { m.style.left = `${100 * ms[i] / scale}%`; });
+  wrap.querySelectorAll('.marklbl').forEach((m, i) => { m.style.left = `${100 * ms[i] / scale}%`; });
+  lg.textContent = '';
+  const short = l => l.replace(/^World: /, '').replace(/ \(.*$/, '');
+  for (const r of parts) { const e = document.createElement('span'); e.innerHTML = `<span class="sw" style="background:var(${STAGES.find(x => x[0] === r.k)[2]})"></span>${short(r.label)} ${r.avg.toFixed(1)}`; lg.appendChild(e); }
+  $('s1PerfNote').textContent = `Average ${sum.toFixed(1)} ms a frame over the last ${n} frames, measured in this tab (inference includes the GPU work and reading the result back). ` +
+    `Medians above: per run. Full table: section 4.`;
 }
 
 function drawBudget(rows) {
@@ -2227,7 +2338,9 @@ function setActive(to) {
   if (to === 'yt') $('ytDuo').insertBefore($('world'), $('ytWorldSlot')); else $('duo').insertBefore($('world'), $('worldSlot'));
   view = to === 'yt' ? ytView : mainView; vctx = view.getContext('2d');
   $('worldFig').textContent = to === 'yt' ? 'Fig. 2b' : 'Fig. 4b';
-  if (world.mod) { world.mod.stop('a new source'); world.mod.resetCalibration('a new source'); world.mod.setOptions({ poseTiles: poseTiles() }); }
+  if (!viewPicked) $('wViewMode').value = to === 'yt' ? 'camera' : 'behind';   // §2: from behind and above, the person and the arm side by side
+  if (world.mod) { world.mod.stop('a new source'); world.mod.resetCalibration('a new source'); world.mod.setOptions({ poseTiles: poseTiles(), view: $('wViewMode').value }); }
+  view3Ui();
   // the robot arm belongs to section 2's scene: out of the 3D view while a YouTube video has it (arming waits meanwhile)
   if (world.mod && arm.mod && $('armOn').checked) { arm.mod.setVisible(to !== 'yt'); world.mod.setArm(to === 'yt' ? null : arm.mod); }
   lastDet = null; maskSrc = null; trk.list = []; pickPt = null;
@@ -2241,7 +2354,7 @@ function runUi() {                                               // the two Run 
   $('btnYt').textContent = yt.running || !open ? 'Pause' : 'Run';
   $('btnYt').disabled = !open || (!yt.running && armBusy());
   $('ytStop').disabled = !yt.stream && !yt.held;
-  s1Ui(); s1Render(); s1Watchdog();
+  s1Ui(); s1Render(); s1Watchdog(); view3Ui();
 }
 /* §1's three sources: the running one (or 1, the default, when none runs) is filled; while the arm is armed none can
    start (its stops watch §2's analysis of the webcam), and the status line says why. The right side is the 3D view, or
@@ -2252,7 +2365,7 @@ function s1Ui() {
   const src = s1Src(), busy = armBusy();
   for (const [id, k] of S1_BTN) {
     const b = $(id); if (!(id in S1_TIP)) S1_TIP[id] = b.title;
-    b.classList.toggle('on', src ? src === k : k === (canCapture ? 'yt' : 'cam')); b.setAttribute('aria-pressed', String(src === k && yt.running));   // the default: 1, or 2 where 1 cannot run
+    b.classList.toggle('on', src ? src === k : k === (canCam ? 'cam' : 'yt')); b.setAttribute('aria-pressed', String(src === k && yt.running));   // the default: 1 (the webcam), or 2 where there is no camera
     const off = k === 'cam' ? !canCam : !canCapture;
     b.disabled = busy || off; b.title = busy ? ARMED_S1 : off ? (k === 'cam' ? 'No camera access here (it needs https or localhost).' : NO_CAPTURE) : S1_TIP[id];
   }
@@ -2280,8 +2393,8 @@ const yt = { id: '', player: null, ready: null, failed: 0, stream: null, video: 
              running: false, gen: 0, swing: 0, dragged: false, watch: 0, onScreen: true, saved: null, restore: false,
              held: null, heldMode: '', src: '', armedSaid: false, startTok: 0, runAt: 0, autoPlays: 0, userPaused: false, waitSaid: '' };
 /* §1's stream (yt.stream, shown in yt.video) and how it is read (yt.mode): 'element' or 'crop', the embedded player read
-   through a capture of this tab; 'tab', a YouTube tab shared instead; 'cam', the webcam (2); 'screen', a shared tab,
-   window or screen (3). While 2 or 3 runs, a capture of the player is kept (yt.held), so going back to 1 asks nothing. */
+   through a capture of this tab; 'tab', a YouTube tab shared instead; 'cam', the webcam (1); 'screen', a shared tab,
+   window or screen (3). While 1 or 3 runs, a capture of the player is kept (yt.held), so going back to 2 asks nothing. */
 const ytPlayerMode = () => yt.mode === 'element' || yt.mode === 'crop';
 const ytOwn = () => yt.mode === 'tab' || yt.mode === 'cam' || yt.mode === 'screen';   // its own frames are drawn on #ytView
 const s1Src = () => !yt.mode ? '' : yt.mode === 'cam' || yt.mode === 'screen' ? yt.mode : 'yt';
@@ -2472,7 +2585,7 @@ function ytLoad(play) {
   if (!play) yt.autoTo = '';                                     // chosen by hand: its errors are shown, not skipped
   const id = ytId($('ytUrl').value);
   if (!id) { ytSay('That does not look like a YouTube link (youtube.com/watch?v=…, youtu.be/…, or an 11-character video id).', true); return false; }
-  const pre = [...$('ytPreset').options].find(o => o.value && ytId(o.value) === id); $('ytPreset').value = pre ? pre.value : ''; $('ytUrl').hidden = !!pre;
+  const pre = [...$('ytPreset').options].find(o => o.value && ytId(o.value) === id); $('ytPreset').value = pre ? pre.value : '';   // the link box always shows (any link works)
   $('ytOpen').href = `https://www.youtube.com/watch?v=${id}`;
   if (id === yt.id && yt.ready) return true;
   yt.id = id; yt.failed = 0; $('ytFallback').classList.remove('hot'); ytSay(''); ytLayoutReset();
@@ -2651,14 +2764,17 @@ async function ytTakeOver() {
     yt.src = src; textTrack.clear();
     if (world.mod) { world.mod.stop('a new source'); world.mod.resetCalibration('a new source'); world.mod.setOptions({ poseTiles: poseTiles() }); }
   }
-  if (ocr.mode !== 'C') ocrModeUi('C');
+  // the webcam: OCR off unless §1's Text switch is on (the frame rate goes to tracking); a video or a screen reads text
+  $('s1Ocr').checked = src === 'cam' ? s1OcrCam : true;
+  const ocrWant = $('s1Ocr').checked ? 'C' : 'off';
+  if (ocr.mode !== ocrWant) ocrModeUi(ocrWant);
   let ok = true;
   const want = scr ? (MODELS[modelKey].kind === 'ui' ? modelKey : 'ui') : (MODELS[modelKey].kind === 'ui' ? 'stock' : modelKey);
   const need = modelNeeded(want);                                // also when another source's detector is still loading
-  if (need || !ocr.rec || !ocr.det) ytSay(scr ? 'Starting: loading the UI model…' : 'Starting: loading the models…');   // the models' own progress lines are not shown here
+  if (need || (ocrWant !== 'off' && (!ocr.rec || !ocr.det))) ytSay(scr ? 'Starting: loading the UI model…' : 'Starting: loading the models…');   // the models' own progress lines are not shown here
   $('model').value = want;                                       // the card shows what runs (a load for another source dropped too)
   if (need) ok = await switchModel();
-  else { try { await ensureOcr(); } catch (e) { ok = false; ytSay(`Could not load the OCR models: ${e.message || e}`, true); } }
+  else if (ocrWant !== 'off') { try { await ensureOcr(); } catch (e) { ok = false; ytSay(`Could not load the OCR models: ${e.message || e}`, true); } }
   if (g !== yt.gen || active !== 'yt') return false;             // paused or handed back while the model loaded
   if (!ok) { ytPause(true); return false; }
   const s = yt.stream.getVideoTracks()[0].getSettings(), size = `${s.width}x${s.height}@${s.frameRate ? Math.round(s.frameRate) : '?'}`;
@@ -2670,7 +2786,7 @@ async function ytTakeOver() {
   return true;
 }
 function s1Running() {
-  return yt.mode === 'cam' ? 'Running on your webcam: people and things in 3D on the right; hold some printed text up to the camera to see it read below. Pause stops the models.'
+  return yt.mode === 'cam' ? `Running on your webcam: you, your hands and things in 3D on the right${$('s1Magic').checked ? ', a magic mirror: move your head' : ''}. Pause stops the models.`
     : yt.mode === 'screen' ? 'Running on your screen: the controls found are on the right (dangerous ones in red), the text below. Pause stops the models.'
     : yt.mode === 'tab' ? 'Running on the shared YouTube tab: the scene in 3D on the right (people as mannequins), any text it reads below. Pause stops the models.'
     : 'Running on the video: the scene in 3D on the right (people as mannequins), any text it reads below. Pause stops the models; the video plays on.';
@@ -2684,9 +2800,9 @@ function s1Watchdog() {
   let why = '';
   if (ytPlayerMode() && !yt.onScreen) why = S1_OFFSCREEN;
   else if (late && ytPlayerMode() && st !== 1 && st !== 3 && !(st === 2 && yt.userPaused)) why = 'Waiting for the video to play: press ▶ under it, or click the picture.';
-  else if (late && !yt.video.videoWidth) why = yt.mode === 'cam' ? 'No picture from the camera yet: check that no other app uses it, or press 2 again.'
+  else if (late && !yt.video.videoWidth) why = yt.mode === 'cam' ? 'No picture from the camera yet: check that no other app uses it, or press 1 again.'
     : yt.mode === 'screen' ? 'No picture from the shared tab yet: click that tab once and come back, or press 3 again and pick another.'
-    : 'No picture from the video yet: keep the player on screen, or press 1 again.';
+    : 'No picture from the video yet: keep the player on screen, or press 2 again.';
   if (why && why !== yt.waitSaid) { yt.waitSaid = why; ytSay(why); }
   else if (!why && yt.waitSaid) { yt.waitSaid = ''; ytSay(s1Running()); }
 }
@@ -2732,7 +2848,8 @@ function s1SavedWorld(on) {
 /* With a video or the webcam the 3D view is the point: the world view on, with the depth model (the room as points; not
    on phones), and the 3D camera swinging slowly to and fro until the viewer drags it. */
 async function ytWorld(g) {
-  if (!$('wDepth').checked && !MOBILE) { $('wDepth').checked = true; $('wDepth').dispatchEvent(new Event('change')); }
+  const dWant = $('s1Depth').checked && !MOBILE;                 // §1's Depth switch (on by default; not on phones)
+  if ($('wDepth').checked !== dWant) { $('wDepth').checked = dWant; $('wDepth').dispatchEvent(new Event('change')); }
   if (!world.on) {
     await setWorld(true, true);                                    // its "World view ready" line replaced §1's: say both
     if (g === yt.gen && world.ready && !world.mod.stats().err) ytSay(s1Running());
@@ -2958,7 +3075,7 @@ async function setWorld(on, forS1) {                             // forS1: secti
   if (ocr.mode !== 'off' && active === 'main') { world.prevMode = ocr.mode; await setMode('off'); }   // section 1 keeps reading text with it (throttled)
   try {
     if (!world.mod) {
-      world.loading = world.loading || import('./world.js?v=2026-12-08w').then(async m => {
+      world.loading = world.loading || import('./world.js?v=2026-12-14a').then(async m => {
         await m.init({ ort, lock, fetchInto, ensureRuntime, epOrder, gpuGuard, ep2name, status, fps: fpsNow, peopleFallback,
                        camLabel: () => { const st = active === 'yt' ? (yt.mode === 'cam' ? yt.stream : null) : (camLive ? stream : null), tr = st && st.getVideoTracks()[0]; return tr ? tr.label || '' : ''; } },
                      { canvas: $('worldCanvas'), hud: $('worldHud'), msg: $('worldMsg'), calib: $('worldCalib'), visible: () => world.on && !document.hidden });
@@ -4051,7 +4168,27 @@ $('cbDepth').addEventListener('change', async e => {
 for (const [id, mode] of [['mLook', 'look'], ['mExplore', 'explore'], ['mFollow', 'follow'], ['mWFollow', 'wristfollow']]) $(id).addEventListener('click', () => runMode(mode));
 // mirror webcam (paint, rawPaint): remembered; phones have no bar, so there it sits by the camera picker
 $('cbMirror').checked = mirrorCam;
-$('cbMirror').addEventListener('change', e => { mirrorCam = e.target.checked; lsSet('fasteyes.mirror', mirrorCam ? '' : '0'); pickPt = null; });
+$('cbMirror').addEventListener('change', e => { mirrorCam = e.target.checked; lsSet('fasteyes.mirror', mirrorCam ? '' : '0'); pickPt = null; $('s1Mirror').checked = mirrorCam; view3Ui(); });
+/* §1's small switches: each drives the page's own control (the mirror, the World view card's Depth model and Hands), or
+   for Objects and Text a §1-only choice. The Text switch is remembered for the webcam only (off by default there). */
+$('s1Mirror').checked = mirrorCam;
+$('s1Mirror').addEventListener('change', e => { $('cbMirror').checked = e.target.checked; $('cbMirror').dispatchEvent(new Event('change')); });
+$('s1Magic').checked = lsGet('fasteyes.magic') !== '0';
+$('s1Magic').addEventListener('change', e => { lsSet('fasteyes.magic', e.target.checked ? '' : '0'); if (e.target.checked) { yt.dragged = false; if (world.mod) world.mod.resetView(); } view3Ui(); if (yt.running && yt.mode === 'cam') ytSay(s1Running()); });
+$('s1Depth').checked = $('wDepth').checked || !MOBILE;
+$('s1Depth').addEventListener('change', e => { if ($('wDepth').checked !== e.target.checked && (active === 'yt' || !running)) { $('wDepth').checked = e.target.checked; $('wDepth').dispatchEvent(new Event('change')); } });
+$('wDepth').addEventListener('change', () => { if (active === 'yt' || !running) $('s1Depth').checked = $('wDepth').checked; });
+$('s1Hands').checked = $('wHands').checked;
+$('s1Hands').addEventListener('change', e => { $('wHands').checked = e.target.checked; $('wHands').dispatchEvent(new Event('change')); });
+$('wHands').addEventListener('change', () => { $('s1Hands').checked = $('wHands').checked; });
+$('s1Ocr').addEventListener('change', async e => {
+  const on = e.target.checked;
+  if (yt.mode === 'cam' || !yt.mode) s1OcrCam = on;
+  if (active !== 'yt' || !yt.running) return;                    // used at the next start
+  ocrModeUi(on ? 'C' : 'off'); textTrack.clear();
+  if (on) { try { await ensureOcr(); } catch (err) { ytSay(`Could not load the OCR models: ${err.message || err}`, true); } }
+});
+$('wViewMode').addEventListener('change', () => { viewPicked = true; });
 if (MOBILE) $('camRow').append($('cbMirrorLbl'));
 $('mSpeed').addEventListener('input', () => { $('mSpeedV').textContent = $('mSpeed').value; if (arm.mod) arm.mod.setSpeed(+$('mSpeed').value); });
 /* Esc stops (hold) anywhere while the arm is armed or arming; Space too, except in a text box, where it types a space
@@ -4096,8 +4233,9 @@ $('ytSeek').addEventListener('input', () => { yt.seeking = true; ytCtl(); });
 $('ytSeek').addEventListener('change', () => { yt.seeking = false; if (ytApiOk()) yt.player.seekTo(+$('ytSeek').value, true); ytCtl(); });
 $('ytUrl').addEventListener('keydown', e => { if (e.key === 'Enter' && ytLoad() && yt.running && ytPlayerMode()) ytPlay(); });
 $('ytUrl').addEventListener('change', () => { if ($('ytUrl').value.trim()) ytLoad(); });
-$('ytPreset').addEventListener('change', () => { const v = $('ytPreset').value; $('ytUrl').hidden = !!v; if (v) { $('ytUrl').value = v; ytLoad(); } else { $('ytUrl').value = ''; $('ytUrl').focus(); } });
+$('ytPreset').addEventListener('change', () => { const v = $('ytPreset').value; if (v) { $('ytUrl').value = v; ytLoad(); } else { $('ytUrl').select(); $('ytUrl').focus(); } });
 $('worldCanvas').addEventListener('pointerdown', () => { yt.dragged = true; });
+$('worldCanvas').addEventListener('dblclick', () => { yt.dragged = false; });   // the view given back (world.js resets it): the slow swing again
 $('btnScreen').addEventListener('click', () => startStream('screen'));
 $('btnVideo').addEventListener('click', () => startStream('video'));
 $('btnReplay').addEventListener('click', startReplay);
