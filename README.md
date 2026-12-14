@@ -45,6 +45,6 @@ in `index.html` when you change it.
 * **Magic mirror (section 1, webcam):** the drawn camera follows the viewer's head (the nearest person's eyes from
   YOLO26n-pose) with an off-axis projection through a virtual window in the webcam's screen plane, from the head's
   mirror image behind it (`world.js` `magicPose`). Nobody in view for 1.2 s, or the switch off: the slow orbit as before.
-  A drag takes the view; double-click gives it back.
+  A drag takes the view; double-click gives it back. Tune it from the console: `world.mod.magicTune({ gain: 2, d0: 0.65 })`.
 * **Section 2:** the 3D view starts "from behind and above" (unless picked by hand), so the person and the simulated
   arm are both in view; with the mirror the arm is on the left, as in the webcam.

@@ -3872,6 +3872,9 @@ export function setMagic(on) {
   on = !!on; if (on === magic.on) return;
   magic.on = on; magic.f = null; magic.head = null; if (on) { userMovedView = false; swingAcc = 0; swingFocus = null; } dirty = true;
 }
+// tuning from the console while trying it: world.mod.magicTune({ gain: 2 }) (head motion to eye motion, 1.35), d0 (the
+// head distance in m at which the view matches the webcam's field of view, 0.65)
+export function magicTune(o = {}) { for (const k of ['gain', 'd0']) if (isFinite(o[k]) && o[k] > 0) magic[k] = +o[k]; return { gain: magic.gain, d0: magic.d0 }; }
 export function magicState() { return { on: magic.on, a: +magic.a.toFixed(3), head: magic.head && magic.head.map(v => +v.toFixed(3)), mirror: mirror3, dragged: userMovedView }; }
 function labelFlip(sp) { const t = sp.material && sp.material.map; if (!t) return; t.repeat.x = mirror3 ? -1 : 1; t.offset.x = mirror3 ? 1 : 0; }
 // the head nearest the webcam, in world coordinates (null: nobody): this frame's people (unsmoothed, so the view lags the

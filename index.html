@@ -3075,7 +3075,7 @@ async function setWorld(on, forS1) {                             // forS1: secti
   if (ocr.mode !== 'off' && active === 'main') { world.prevMode = ocr.mode; await setMode('off'); }   // section 1 keeps reading text with it (throttled)
   try {
     if (!world.mod) {
-      world.loading = world.loading || import('./world.js?v=2026-12-14a').then(async m => {
+      world.loading = world.loading || import('./world.js?v=2026-12-14b').then(async m => {
         await m.init({ ort, lock, fetchInto, ensureRuntime, epOrder, gpuGuard, ep2name, status, fps: fpsNow, peopleFallback,
                        camLabel: () => { const st = active === 'yt' ? (yt.mode === 'cam' ? yt.stream : null) : (camLive ? stream : null), tr = st && st.getVideoTracks()[0]; return tr ? tr.label || '' : ''; } },
                      { canvas: $('worldCanvas'), hud: $('worldHud'), msg: $('worldMsg'), calib: $('worldCalib'), visible: () => world.on && !document.hidden });
