@@ -133,10 +133,10 @@ button.cta.on small { color: inherit; opacity: .85; }
 .s1pick select, .s1pick input { flex: 1 1 160px; width: auto; min-width: 0; padding: 5px 8px; font-size: 13px; }
 .s1pick #ytUrl { flex: 3 1 240px; font: 500 13px var(--f-mono); min-width: 200px; }
 .s1pick .ytpre { flex: 1 1 260px; max-width: 360px; }
-.s1pick #ytUrl { flex-basis: 220px; }
-.s1pick .s1conf { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.s1pick .s1conf b { color: var(--ink); font-weight: 600; }
-.s1pick .s1conf input { flex: none; width: 110px; padding: 0; }
+.s1pick #ytUrl { flex: 1 1 320px; }
+.s1opts .s1conf { display: flex; align-items: center; gap: 6px; white-space: nowrap; margin-left: auto; font-size: 13px; color: var(--ink-2); }
+.s1opts .s1conf b { color: var(--ink); font-weight: 600; }
+.s1opts .s1conf input { flex: none; width: 140px; padding: 0; }
 .s1pick .ytauto { display: flex; gap: 4px; align-items: center; white-space: nowrap; cursor: pointer; }
 .s1pick .ytauto input { flex: none; width: auto; padding: 0; margin: 0; }
 #ytStatus { flex-basis: 100%; min-height: 1.45em; }
@@ -418,8 +418,6 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
           </optgroup>
           <option value="">Your own link (typed in the box)</option>
         </select>
-        <label class="note s1conf" for="s1Conf" title="The page's one confidence (the Detector card's slider below is the same value): boxes and people below it are not shown. People use at least 0.40. In section 2 people always use 0.40, as the arm's people stop does.">Confidence ≥ <b class="mono" id="s1ConfVal">0.60</b>
-          <input id="s1Conf" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
         <label class="note ytauto" title="On: each video plays into the next in the lineup. Off: this video loops."><input type="checkbox" id="ytAuto" checked> Autoplay</label>
       </div>
       <div class="status" id="ytStatus" role="status" aria-live="polite"></div>
@@ -430,6 +428,8 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       <label class="tg" title="The object detector (YOLOE-26n, 153 everyday classes): things as boxes, tracked in 3D"><input type="checkbox" id="s1Det" checked> Objects (YOLO)</label>
       <label class="tg" title="Show the webcam, and the 3D view with it, as a mirror (left and right swapped, as laptops do). The models always get the camera's own frame."><input type="checkbox" id="s1Mirror" checked> Mirror</label>
       <label class="tg" title="Read text (PP-OCRv5 mobile). Off by default on the webcam, to keep the frame rate for tracking; on for a video or a screen."><input type="checkbox" id="s1Ocr"> Text (OCR)</label>
+      <label class="note s1conf" for="s1Conf" title="The page's one confidence (the Detector card's slider below is the same value): boxes and people below it are not shown. People use at least 0.40. In section 2 people always use 0.40, as the arm's people stop does.">Confidence ≥ <b class="mono" id="s1ConfVal">0.60</b>
+        <input id="s1Conf" type="range" min="0.05" max="0.95" step="0.05" value="0.6"></label>
     </div>
     <figure class="yfig">
       <div class="ytduo" id="ytDuo">
