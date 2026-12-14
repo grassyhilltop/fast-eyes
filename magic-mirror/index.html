@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fast Eyes · magic window (head-coupled 3D, test page)</title>
+<meta name="description" content="A test page for head-coupled 3D with an ordinary webcam: your eyes are tracked in the browser and the screen becomes a window into a box behind it, as in Johnny Lee's Wii Remote demo. Nothing is uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;800&display=swap">
+<style>
+:root { --bg:#F7F5F0; --card:#FFFFFF; --ink:#1A1A1A; --ink-2:#5A5A5A; --ink-3:#8A8A8A; --line:#E5E2DB; --accent:#8C1515; --accent-ink:#FFFFFF;
+  --f-body:'Inter', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; --f-head:'Playfair Display', Georgia, serif;
+  --f-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14120E; --card:#1E1B16; --ink:#F2EEE6; --ink-2:#C3BCAF; --ink-3:#8E877B; --line:#3A342C; --accent:#E2727C; --accent-ink:#14120E; color-scheme: dark; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body); padding: 18px max(16px, env(safe-area-inset-left)) 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 14px; }
+a { color: var(--accent); }
+h1 { font: 800 clamp(26px, 4vw, 36px)/1.1 var(--f-head); margin: 4px 0 0; }
+h1 small { font: 600 15px var(--f-body); color: var(--ink-3); }
+h2 { font: 700 22px/1.2 var(--f-head); margin: 10px 0 0; }
+p { margin: 6px 0 0; max-width: 95ch; color: var(--ink-2); }
+p b { color: var(--ink); }
+.note { font-size: 13px; color: var(--ink-2); }
+.mono { font-family: var(--f-mono); }
+button, select, input[type="text"], input[type="url"], input[type="number"] { font: 500 14px var(--f-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+button { cursor: pointer; }
+button.cta { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; padding: 8px 16px; font-size: 15px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.bar label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.bar input[type="range"] { width: 110px; }
+.stage { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #000; border-radius: 12px; overflow: hidden; }
+.stage canvas#c3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage:fullscreen { border-radius: 0; aspect-ratio: auto; }
+.hud { position: absolute; left: 10px; top: 8px; font: 12px/1.45 var(--f-mono); color: #cfd6df; background: rgba(0,0,0,.45); padding: 4px 8px;
+  border-radius: 6px; pointer-events: none; white-space: pre; }
+.pip { position: absolute; right: 10px; bottom: 10px; width: 22%; max-width: 240px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+  background: #111; border: 1px solid rgba(255,255,255,.25); }
+.pip video, .pip canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.msg { position: absolute; inset: 0; display: grid; place-items: center; color: #d6dbe1; font: 15px/1.5 var(--f-body); text-align: center; padding: 20px; pointer-events: none; }
+details.setup { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+details.setup summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+details.setup .bar { margin-top: 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.skrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.skrow #skUrl { flex: 3 1 320px; font: 500 13px var(--f-mono); }
+.skrow #skPick { flex: 1 1 220px; max-width: 340px; }
+.skbox { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #111; border-radius: 12px; overflow: hidden; margin-top: 10px; }
+.skbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+ul.why { margin: 6px 0 0; padding-left: 20px; color: var(--ink-2); max-width: 95ch; }
+ul.why li { margin: 3px 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "@sparkjsdev/spark": "https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.js" } }</script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../" class="note">← Fast Eyes</a>
+    <h1>Magic window <small>test page, work in progress</small></h1>
+    <p>Your webcam finds your eyes (MediaPipe Face Landmarker, in this tab; nothing is uploaded) and the 3D view is drawn from
+      where your eyes are, through the screen as if it were a window into a box behind it: Johnny Lee's 2007
+      <a href="https://www.youtube.com/watch?v=Jd3-eiid-Uw" target="_blank" rel="noopener">head tracking for desktop VR with a Wii Remote</a>,
+      with just a webcam. <b>Slide your head left and right, up and down, and lean in.</b> It looks best in fullscreen, with one
+      eye closed, or filmed from behind your head with a phone.</p>
+  </header>
+
+  <div class="bar">
+    <button id="go" class="cta" type="button">Start webcam</button>
+    <button id="fs" type="button" title="The 3D view fills the screen: the window then is the whole screen, and its size and place are exact">Fullscreen</button>
+    <label>Scene <select id="scene">
+      <option value="tube" selected>Tube with targets (Johnny Lee)</option>
+      <option value="bunny">Stanford bunny</option>
+      <option value="helmet">Damaged helmet (glTF sample)</option>
+      <option value="duck">Duck (glTF sample)</option>
+      <option value="toycar">Toy car (glTF sample)</option>
+      <option value="tokyo">Littlest Tokyo (a diorama)</option>
+      <option value="room">A room, quarter scale (our sample scan)</option>
+    </select></label>
+    <label title="Which point drives the view. Head centre: 8 cm behind the eyes, so turning your head moves the view little and sliding moves it most. Between the eyes: what a real window does (turning your head moves your eyes too).">Track
+      <select id="track"><option value="head" selected>head centre (steadier)</option><option value="eyes">between the eyes</option></select></label>
+    <label title="1 is a real window. Above 1 the view moves more than your head does.">Parallax ×<input id="gain" type="range" min="0.5" max="2.5" step="0.05" value="1"><b class="mono" id="gainV">1.00</b></label>
+    <label title="Smoothing of the head position (One Euro filter): more is steadier, less follows faster">Smoothing<input id="smooth" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+    <label><input id="pipOn" type="checkbox" checked> Camera picture</label>
+  </div>
+
+  <details class="setup" id="setup">
+    <summary>Screen and camera: <span id="setupSum" class="mono"></span></summary>
+    <div class="bar">
+      <label title="The width of the screen's picture, in cm (a guess from the screen's size in points for recent MacBooks)">Screen width, cm <input id="scrCm" type="number" min="15" max="200" step="0.1" style="width:90px"></label>
+      <label title="The webcam's horizontal field of view">Camera field of view, ° <input id="hfov" type="number" min="40" max="120" step="0.5" value="76" style="width:80px"></label>
+      <label title="How far the camera is above the top edge of the picture">Camera above the picture, cm <input id="camUp" type="number" min="0" max="10" step="0.1" value="0.6" style="width:70px"></label>
+      <button id="cal" type="button" title="Sit with your eyes 50 cm from the screen (a ruler or an outstretched arm, roughly) and press: the camera's field of view is set from your eye spacing (63 mm assumed)">I am 50 cm away: calibrate</button>
+    </div>
+    <p class="note">Distance comes from the spacing of your irises in the picture (63 mm assumed), corrected for how far your head
+      is turned; left, right, up and down from where your eyes are in the picture. The window is where the 3D view is on your
+      physical screen (from the screen width above, the window's place on the screen and the browser's own bars), with the
+      camera at the top centre of the screen. Fullscreen makes that exact.</p>
+  </details>
+
+  <div class="stage" id="stage">
+    <canvas id="c3"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="pip" id="pip" hidden><video id="vid" muted playsinline></video><canvas id="pipc"></canvas></div>
+    <div class="msg" id="msg">Press <b>&nbsp;Start webcam&nbsp;</b> above. Until then the view is from 55 cm in front of the screen's middle.</div>
+  </div>
+  <p class="note" id="status"></p>
+
+  <section class="card">
+    <h2>Sketchfab models</h2>
+    <p>Paste any Sketchfab model link (or pick a bookmark). It opens in Sketchfab's own viewer, which this page cannot draw
+      with a window projection; with <b>Follow my head</b> the page turns Sketchfab's camera round the model as your head
+      moves (the Sketchfab Viewer API), an approximation of the window effect.</p>
+    <div class="skrow" style="margin-top:8px">
+      <input id="skUrl" type="url" value="https://sketchfab.com/models/6b197d03ba2447ba83ae94f64b908539" placeholder="https://sketchfab.com/3d-models/…" aria-label="A Sketchfab model link">
+      <label class="note" for="skPick">Bookmarked:</label>
+      <select id="skPick">
+        <option value="https://sketchfab.com/models/6b197d03ba2447ba83ae94f64b908539" selected>Stanford Bunny (Zipper reconstruction)</option>
+        <option value="https://sketchfab.com/models/b81008d513954189a063ff901f7abfe4">Battle Damaged Sci-fi Helmet (leonardo-carrion)</option>
+        <option value="https://sketchfab.com/models/6db0b351424141099e30834c6115f40a">Tiny Isometric Room (3DECraft)</option>
+        <option value="https://sketchfab.com/models/a49f1b8e4f5c4ecf9e1fe7d81915ad38">Viking room (nigelgoh)</option>
+        <option value="https://sketchfab.com/models/f3e6f16527af4465858a34cc1e9e7a2b">VR loft, living room (ChristyHsu)</option>
+        <option value="https://sketchfab.com/models/2e6d680639bc424abd3af2e2b1ee944f">Robotic Arm (Dries Deryckere)</option>
+        <option value="">Your own link (typed in the box)</option>
+      </select>
+      <button id="skLoad" type="button">Load</button>
+      <label class="note"><input id="skFollow" type="checkbox" checked> Follow my head</label>
+    </div>
+    <div class="skbox" id="skBox"><div class="msg" id="skMsg">Press Load (the viewer is loaded from sketchfab.com only then).</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Why the first try on the main page felt wrong</h2>
+    <ul class="why">
+      <li><b>The head came from the body model.</b> The eyes were YOLO26n-pose keypoints placed in 3D with the monocular depth
+        map, so the distance jumped with every depth map and turning your head moved the keypoints and the depth sampled
+        at them: the view swung with head turns more than with slides. Here the eyes come from a face model (iris centres), and
+        the distance from their spacing, corrected for the turn.</li>
+      <li><b>The window was not the screen.</b> It was a virtual window about 1 m wide, sized to the webcam's field of view, at
+        the webcam's place in the 3D scene, with a gain of 1.35: the motion on screen did not match your head's motion against
+        the real screen. Here the window is the 3D view's real size and place on your screen, in centimetres, and a gain of 1
+        is a real window.</li>
+      <li><b>The scene was in front of the screen and moved with you.</b> The room was your own room seen by the webcam (a mirror
+        world from 0.5 to 4 m away, rebuilt every frame from the depth model), and the mannequin in it was you, moving as you
+        moved. A window needs a steady scene just behind the glass: here the tube and the objects are fixed, a few cm behind
+        the screen.</li>
+      <li><b>Lag and noise on top:</b> two filters in a row (the tracks' and the view's), the scene re-levelled and re-fitted
+        every frame. Here there is one filter on the head, and nothing else moves.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <p>Frame: the screen's plane, in metres, origin at the webcam, x to your right, y up, z towards you. Each camera frame,
+      Face Landmarker (MediaPipe, float16, 3.8 MB, on the GPU) gives 478 face points and the head's pose. Your eye point is
+      E = (−x, −y, z) of the point between your irises in the camera's frame (the camera faces you, so its left and right are
+      swapped), with z = f · 63 mm · cos(turn) / (iris spacing in pixels) and f from the field of view. The 3D camera sits at
+      E, looking straight into the screen, with an off-axis frustum through the window's four edges: left = (L − Eₓ)·n/E_z,
+      right = (R − Eₓ)·n/E_z, top = (T − E_y)·n/E_z, bottom = (B − E_y)·n/E_z (Kooima, “Generalized perspective projection”).
+      The tube's opening is the window itself, so its walls meet the screen's edges.</p>
+    <p class="note">Models, all loaded from their sources when picked: the Stanford bunny (Stanford 3D Scanning Repository,
+      three.js example file), Khronos glTF sample models (Damaged Helmet CC BY 4.0 theblueturtle_; Duck, Toy Car: see the
+      <a href="https://github.com/KhronosGroup/glTF-Sample-Assets" target="_blank" rel="noopener">glTF-Sample-Assets</a> licences),
+      Littlest Tokyo by Glen Fox (CC BY 4.0, three.js example), the room: Fast Eyes' made-up sample scan. Face Landmarker:
+      Apache-2.0 (Google). Sketchfab models: each under its own licence on Sketchfab.</p>
+  </section>
+</div>
+<script type="module" src="app.js?v=2026-12-14a"></script>
+</body>
+</html>
