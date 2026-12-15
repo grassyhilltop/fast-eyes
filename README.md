@@ -32,6 +32,8 @@ This repository started as a copy of Fast Eyes 15.1
 | `world.js` | the 3D world view: depth, people, hands, objects, the arm, the camera |
 | `arm.js`, `tof.js` | the SO-101 arm (Web Serial) and its wrist 8x8 depth sensor |
 | `hands.js`, `hmr.js`, `ocr.js`, `objmem.js`, `tsdf.js`, `map*.js`, `picosam.js`, `scan.js` | the other modules |
+| `magicwin.js` | the magic window (head-coupled 3D): one face tracker per page, windows with an off-axis projection on their real place on the screen, Sketchfab's camera moved with the head; used by `index.html` (section 1 and section 3) and `magic-mirror/` |
+| `magic-mirror/` | the magic window's test page: every dial, the versions tried (v1-v3) as presets, lessons learned |
 | `models/` | the model files the page loads (parts under 50 MB for Pages), licences, `models/index.html` |
 | `media/` | recordings and posters |
 | `arm/so101/` | the SO-101 URDF and meshes (Apache-2.0, TheRobotStudio) |
@@ -78,3 +80,18 @@ in `index.html` when you change it.
   person and the arm are both in view.
 * `magic-mirror/`: the head-coupled 3D test page (a Johnny Lee style tube with targets behind the screen, objects, a
   room, and Sketchfab models).
+
+## Round 3 (15 Dec 2026)
+
+* Landing: the title, the two paragraphs and the demo in one centred column as wide as the video (50vh tall), so section
+  1's heading shows above the fold on a laptop (784 px of 860 on a 1512 × 860 window). Both Loom embeds start at 0 (`t=0`).
+* Section 1: pressing play on the YouTube player starts source 2 (the capture and the 3D view) in that click; the magic
+  window (Fig. 2c, Johnny Lee's tube) with a recording of it beside (Fig. 2d).
+* New section 3, magic window objects: glTF and scanned objects and the sample room behind the glass (Fig. 5a), and any
+  Sketchfab model (Fig. 5b) with its camera moved by the head. Section 2's settings cards follow it. Screens, Speed,
+  Models and More are now sections 4 to 7; figures 5 to 7 are now 6 to 8.
+* Magic window v3 (`magicwin.js`): parallax 0.5 by default (dial 0 to 2.5); distance from the whole face's fit scaled by
+  the iris distance (steadier than the irises alone); a quarter of the eyes' motion for head turns; a strafe dial (0 is
+  a real window); fullscreen button in the lower right; a click on a window starts the camera. Sketchfab: the camera
+  slides and turns about a point in front of the model (a turn-to-slide dial on the test page) instead of orbiting the
+  model's centre.

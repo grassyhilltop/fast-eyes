@@ -59,9 +59,42 @@ h2.sec .secno { color: var(--accent); }
 .figcap { margin: 0; }
 figure.yfig { margin: 0; display: grid; gap: 6px; min-width: 0; }
 /* The hero: the demo recording, first thing on the page */
+/* The magic window (magicwin.js): section 1's box (Fig. 2c) with its recording, section 3's objects and Sketchfab */
+h3.mwh { font: 700 19px/1.25 var(--f-head); margin: 8px 0 0; }
+section.sec .lede a, .mwfig a { color: var(--accent); }
+.mwrow { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.mwduo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 900px) { .mwrow, .mwduo { grid-template-columns: minmax(0, 1fr); } }
+.mwfig { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.mwstage { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #000; border-radius: 10px; overflow: hidden; cursor: pointer; }
+.mwstage canvas.c3 { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mwstage:fullscreen { border-radius: 0; aspect-ratio: auto; }
+.mwfs { position: absolute; right: 10px; bottom: 10px; z-index: 3; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.55); color: #fff; cursor: pointer; }
+.mwfs:hover { background: rgba(0,0,0,.8); }
+.mwmsg { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px; color: #e6ebf0; font: 14px/1.5 var(--f-body); pointer-events: none; z-index: 1; }
+.mwmsg b { background: var(--accent); color: var(--accent-ink); padding: 7px 14px; border-radius: 8px; font-size: 15px; }
+.mwstage .ptitle { z-index: 2; }
+.lbox { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--stage); }
+.lbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.mwbar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.mwbar label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mwbar input[type="range"] { width: 120px; padding: 0; }
+.mwbar select { padding: 4px 8px; font-size: 13px; }
+.sfrow #sfUrl { flex: 1 1 200px; min-width: 0; padding: 4px 8px; font: 500 12.5px var(--f-mono); }
+.sfrow #sfPick { max-width: 210px; }
+.sfrow .bmk { display: inline-flex; align-items: center; gap: 4px; }
+.sfbox { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #111; border-radius: 10px; overflow: hidden; }
+.sfbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; }
+.main > .mwsec, .main > .sethead { grid-column: 1 / -1; }
+h2.sethead { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-2); }
+/* The landing: the title, the two paragraphs and the demo in one centred column as wide as the video, sized so that
+   section 1's heading shows above the fold on a laptop */
+.intro { width: min(100%, calc(50vh * 16 / 9)); min-width: min(100%, 640px); margin: 0 auto; display: grid; gap: 12px; }
+.intro header h1 { text-align: center; }
+.intro header p { max-width: none; }
 .hero { margin: 0; display: grid; gap: 6px; }
-.herobox { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc(64vh * 16 / 9)); margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--stage); }
-.hero figcaption { width: min(100%, calc(64vh * 16 / 9)); margin: 0 auto; }
+.herobox { position: relative; aspect-ratio: 16 / 9; width: 100%; border-radius: 12px; overflow: hidden; background: var(--stage); }
 .herobox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* Section 1's small switches (above the views) and the live timing (under them) */
 .s1opts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 500 12.5px/1.2 var(--f-body); }
@@ -130,6 +163,7 @@ button.cta.on small { color: inherit; opacity: .85; }
 .s1ctl { display: flex; gap: 6px; }
 .s1pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1 1 560px; min-width: 0; }
 .s1pick label { white-space: nowrap; }
+.s1pick .bmk { display: inline-flex; align-items: center; gap: 4px; }
 .s1pick select, .s1pick input { flex: 1 1 160px; width: auto; min-width: 0; padding: 5px 8px; font-size: 13px; }
 .s1pick #ytUrl { flex: 3 1 240px; font: 500 13px var(--f-mono); min-width: 200px; }
 .s1pick .ytpre { flex: 1 1 260px; max-width: 360px; }
@@ -364,31 +398,31 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 <div id="armedBar" hidden role="alert"><span id="armedText">ARMED</span><button id="armedStop" type="button">STOP</button></div>
 <div id="stopFlash" hidden aria-hidden="true"></div>
 <div class="wrap">
+  <div class="intro" id="intro">
   <header>
     <h1>Fast Eyes</h1>
-    <p><b>Fast Eyes is an educational library for teaching the foundations of fast, local AI perception</b>: the kind a robot or
-      any other physical AI needs when there is no internet and it has to act on its own sensors alone. This page shows how
-      a small model on a laptop finds people, their heads and hands, the things around them and how far away they are, in
-      a few milliseconds a frame (body and head pose 9.8 ms: YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026), so that a machine
-      can react safely, for example a robot arm that stops before it reaches a person.</p>
-    <p>It suits introductory AI courses that give students a low-cost robot kit such as the SO-101 arm: one sample project is
-      a robot that stops when someone comes too close. No kit? Try it with your webcam and the simulated arm below. Everything
-      runs in this browser tab on your GPU (WebGPU); nothing is uploaded.</p>
+    <p><b>Fast Eyes is an educational library for teaching the foundations of fast, local AI perception</b>: what a robot or
+      any other physical AI needs when there is no internet and it has to act on its own sensors. A small model on a laptop
+      finds people, their heads and hands, the things around them and how far away they are in a few milliseconds a frame
+      (body and head pose 9.8 ms: YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026), so a machine can react safely: for example
+      a robot arm that stops before it reaches a person.</p>
+    <p>It suits introductory AI courses with low-cost robot kits such as the SO-101 arm; one sample project is a robot that
+      stops when someone comes too close. No kit? Try it below with your webcam and the simulated arm. Everything runs in this
+      tab on your GPU (WebGPU); nothing is uploaded.</p>
   </header>
-
   <figure class="hero" id="hero">
-    <div class="herobox"><iframe id="heroVideo" src="https://www.loom.com/embed/b4614627067643348b1bb64cee46b510?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true"
+    <div class="herobox"><iframe id="heroVideo" src="https://www.loom.com/embed/b4614627067643348b1bb64cee46b510?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true&amp;t=0"
       title="Fast Eyes demo video" allow="fullscreen; picture-in-picture; autoplay" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
     <figcaption class="note"><b class="fig">Figure 1.</b> <b>Demo</b> (test recording, Dec 2026): pose and head tracking on a webcam, the live 3D
-      view, then the simulated and real SO-101 robot arm. Try it yourself in section 1, one click below. Work in progress:
-      a <a href="magic-mirror/">head-coupled 3D test page</a> (the screen as a window, Johnny Lee style).</figcaption>
+      view, then the simulated and real SO-101 robot arm. Try it yourself below, one click.</figcaption>
   </figure>
+  </div>
 
   <section class="sec" id="ytSec" aria-labelledby="ytHead">
     <h2 class="sec" id="ytHead"><span class="secno">1.</span> Try it live: your webcam, a YouTube video or your screen</h2>
     <p class="lede" style="margin:0"><b>One click on “Your webcam”</b> and the models run on it in this tab (nothing is uploaded):
       you, your head and hands, the things around you and the room in 3D on the right, with the time each model takes
-      underneath. Any YouTube link works too. One analysis runs at a time; the robot (section 2) has its own controls below.</p>
+      underneath. Any YouTube link works too.</p>
     <div class="s1bar" id="s1Bar">
       <div class="s1go" role="group" aria-label="What to run it on">
         <button id="s1Cam" type="button" class="cta on" title="Your webcam: body, head, hands and things in 3D">
@@ -405,7 +439,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       <div class="s1pick">
         <label class="note" for="ytUrl">YouTube link for 2</label>
         <input id="ytUrl" type="url" value="https://www.youtube.com/watch?v=z1CdQ92FKuw" aria-label="A YouTube link: paste any (Enter loads it)" placeholder="Paste any YouTube link…" title="Paste any YouTube link (Enter loads it), then press 2">
-        <label class="note" for="ytPreset">Bookmarked URLs:</label>
+        <label class="note bmk" for="ytPreset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Bookmarked URLs:</label>
         <select id="ytPreset" class="ytpre" title="Bookmarked videos: picking one puts its link in the box (with Autoplay on, each plays into the next)">
           <optgroup label="Lineup (plays in this order)">
             <option value="https://www.youtube.com/watch?v=z1CdQ92FKuw" selected>Harlem Shake (Original Army Edition)</option>
@@ -466,7 +500,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
         <div class="budgetwrap" id="s1BudgetWrap" aria-label="Average time per frame by stage, against the 11 ms and 33 ms budgets"><div class="budget" id="s1Budget"></div></div>
         <div class="legend" id="s1Legend"></div>
         <p class="note" id="s1PerfNote">Measured in this tab as it runs: press 1 to start. The bar is the average time per frame by stage, against
-          the 11 ms (90 fps) and 33 ms (30 fps) budgets; the full table is in section 4.</p>
+          the 11 ms (90 fps) and 33 ms (30 fps) budgets; the full table is in section 5.</p>
       </div>
       <div class="s1text" id="s1Text">
         <span class="lbl">Text it reads</span>
@@ -482,6 +516,31 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
     <p class="note" id="ytFallback" style="margin:0">Video unavailable in the player? Its owner allows it only on YouTube:
       <a id="ytOpen" href="https://www.youtube.com/watch?v=z1CdQ92FKuw" target="_blank" rel="noopener">open it there</a>, start it,
       then <button id="ytShareTab" type="button">Share that tab…</button></p>
+
+    <h3 class="mwh" id="mwS1">Magic window: your head moves the 3D view</h3>
+    <p class="lede" style="margin:0">The webcam finds your eyes and the 3D view is drawn from where they are, through the screen as
+      if it were a window into a box behind it: Johnny Lee's 2007 <a href="https://www.youtube.com/watch?v=Jd3-eiid-Uw" target="_blank" rel="noopener">Wii
+      Remote demo</a>, with just a webcam. <b>Click the box to start, then slide your head left and right and lean in.</b>
+      Best in fullscreen (lower right), with one eye closed.</p>
+    <div class="mwrow">
+      <figure class="mwfig">
+        <div class="mwstage" id="mwStage1"><canvas class="c3" id="mwCanvas1" aria-label="The magic window: a box of grid lines with targets behind the screen, drawn from your eye"></canvas>
+          <div class="mwmsg" id="mwMsg1"><span><b>Click to start head tracking</b></span></div>
+          <div class="ptitle">Fig. 2c · magic window</div></div>
+        <figcaption class="note"><b class="fig">Figure 2c.</b> The magic window, live: MediaPipe Face Landmarker finds your irises
+          (3.8 MB, in this tab), the distance comes from the whole face's fit, and the 3D camera sits at your eye with an
+          off-axis frustum through the box's real place on your screen. Every setting: the <a href="magic-mirror/">test page</a>.</figcaption>
+      </figure>
+      <figure class="mwfig">
+        <div class="lbox"><iframe src="https://www.loom.com/embed/1cfb9d87c05a44389a515bec08cf7771?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true&amp;t=0" title="Magic window recording" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+        <figcaption class="note"><b class="fig">Figure 2d.</b> <b>No webcam?</b> A recording (Dec 2026, an earlier version). Filmed
+          from the screen, it shows the motion but not the depth: that is only right from the tracked eye.</figcaption>
+      </figure>
+    </div>
+    <div class="mwbar">
+      <label class="note" title="How much the view moves for a head move: 1 is a real window; less is calmer">Parallax <input id="mwGain1" type="range" min="0" max="2.5" step="0.05" value="0.5"> <b class="mono" id="mwGainV1">0.50</b></label>
+      <span class="note" id="mwStatus1"></span>
+    </div>
   </section>
 
   <section class="sec" id="robotSec" aria-labelledby="robotHead">
@@ -571,6 +630,44 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
         <p class="note" id="textNote" style="margin:0">Lines of text the OCR reads in the frame. On the webcam, hold up a sign, a label or a can: lines read twice (or once with high confidence) are listed, newest first, and fade when they leave the view.</p>
       </div>
     </div>
+
+    <section class="sec mwsec" id="mwSec" aria-labelledby="mwHead">
+      <h2 class="sec" id="mwHead"><span class="secno">3.</span> Magic window: head-tracked 3D objects</h2>
+      <p class="lede" style="margin:0">The window of Fig. 2c with real things behind the glass: scanned and modelled objects, a small
+        room, and any model on Sketchfab. Click a view to start head tracking (one camera for the whole page). The test page
+        has every dial: <a href="magic-mirror/">magic-mirror/</a>.</p>
+      <div class="mwduo">
+        <figure class="mwfig">
+          <div class="mwbar"><label class="note">Object <select id="mwScene3"></select></label>
+            <label class="note" title="How much the view moves for a head move: 1 is a real window; less is calmer">Parallax <input id="mwGain3" type="range" min="0" max="2.5" step="0.05" value="0.5"> <b class="mono" id="mwGainV3">0.50</b></label></div>
+          <div class="mwstage" id="mwStage3"><canvas class="c3" id="mwCanvas3" aria-label="The magic window with an object behind the screen"></canvas>
+            <div class="mwmsg" id="mwMsg3"><span><b>Click to start head tracking</b></span></div>
+            <div class="ptitle">Fig. 5a · objects</div></div>
+          <figcaption class="note" id="mwStatus3"><b class="fig">Figure 5a.</b> Objects just behind the glass: the Stanford bunny,
+            Khronos glTF samples, Littlest Tokyo, our sample room at quarter scale.</figcaption>
+        </figure>
+        <figure class="mwfig">
+          <div class="mwbar sfrow"><input id="sfUrl" type="url" placeholder="https://sketchfab.com/3d-models/…" aria-label="A Sketchfab model link (Enter loads it)">
+            <label class="note bmk" for="sfPick"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Bookmarked:</label>
+            <select id="sfPick">
+              <option value="https://sketchfab.com/models/b81008d513954189a063ff901f7abfe4" selected>Battle Damaged Sci-fi Helmet</option>
+              <option value="https://sketchfab.com/models/f3e6f16527af4465858a34cc1e9e7a2b">VR loft, living room</option>
+              <option value="https://sketchfab.com/models/6b197d03ba2447ba83ae94f64b908539">Stanford Bunny</option>
+              <option value="https://sketchfab.com/models/6db0b351424141099e30834c6115f40a">Tiny Isometric Room</option>
+              <option value="https://sketchfab.com/models/a49f1b8e4f5c4ecf9e1fe7d81915ad38">Viking room</option>
+              <option value="https://sketchfab.com/models/2e6d680639bc424abd3af2e2b1ee944f">Robotic Arm</option>
+              <option value="">Your own link (typed in the box)</option>
+            </select>
+            <button id="sfLoad" type="button">Load</button>
+            <label class="note"><input id="sfFollow" type="checkbox" checked> Follow my head</label></div>
+          <div class="sfbox" id="sfBox"><div class="mwmsg" id="sfMsg"><span>Paste a Sketchfab link or pick one, then Load<br>(Sketchfab's viewer loads only then)</span></div></div>
+          <figcaption class="note"><b class="fig">Figure 5b.</b> Any Sketchfab model, in Sketchfab's own viewer: with Follow my head
+            the page moves its camera as your head moves (the Sketchfab Viewer API), sideways and turning about a point in
+            front of the model.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <h2 class="sec sethead" id="setHead">Settings for sections 1 and 2: the source, the 3D view, the detector and the robot</h2>
 
     <div class="panel">
       <div class="card" id="srcCard">
@@ -831,11 +928,11 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   </section>
 
   <section class="sec" id="uiSec" aria-labelledby="uiHead">
-    <h2 class="sec" id="uiHead"><span class="secno">3.</span> Screens: buttons, dangerous controls and text</h2>
+    <h2 class="sec" id="uiHead"><span class="secno">4.</span> Screens: buttons, dangerous controls and text</h2>
     <div class="recs">
       <figure>
         <video id="demoVideo" class="rec" src="media/fast-eyes-demo.mp4?v=2026-12-05a" poster="media/fast-eyes-demo-poster.jpg?v=2026-12-05a" controls muted loop playsinline preload="metadata"></video>
-        <figcaption class="note"><b class="fig">Figure 5.</b> <b>Buttons, dangerous controls and text</b> (version 1), recorded offline with the same UI model
+        <figcaption class="note"><b class="fig">Figure 6.</b> <b>Buttons, dangerous controls and text</b> (version 1), recorded offline with the same UI model
           file this page loads: a dense held-out HealthAdminBench screen with the detector alone, then OCR switching on (this
           page's own full-page read of that screen: 252 lines of text, found in 34 ms and read in 409 ms on WebGPU), then the
           other held-out screens and the 21 synthetic RedButtonBench pages.</figcaption>
@@ -845,22 +942,22 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
           guard can spot a destructive control (Delete, Remove, Purge…) before an agent clicks it.</p>
         <p>To run it live, use section 2's Source card: <b>Share screen</b>, <b>Image…</b> (or drop one on Fig. 4a),
           <b>Demo video</b> or <b>Replay test screens</b>; the Detector, Reading text (OCR) and Display cards there set it
-          up. Section 4 times it and tests it.</p>
+          up. Section 5 times it and tests it.</p>
       </div>
     </div>
   </section>
 
   <section class="sec" id="speedSec" aria-labelledby="speedHead">
-  <h2 class="sec" id="speedHead"><span class="secno">4.</span> Speed and accuracy</h2>
+  <h2 class="sec" id="speedHead"><span class="secno">5.</span> Speed and accuracy</h2>
   <div class="card" id="timingCard">
     <div class="row" style="justify-content:space-between">
       <h2>Table 2. Timing per stage (last 200 frames)</h2>
       <div class="row"><button id="btnReset" type="button">Reset</button><button id="btnCopy" class="primary" type="button">Copy report</button></div>
     </div>
-    <p class="note figcap"><b class="fig">Figure 6.</b> Median time per stage of whatever runs now (section 1 or 2), stacked
+    <p class="note figcap"><b class="fig">Figure 7.</b> Median time per stage of whatever runs now (section 1 or 2), stacked
       in pipeline order (colours: the legend below), against the 11 ms and 33 ms budgets (black marks). Table 2 below gives
       each stage's numbers.</p>
-    <div class="budgetwrap" id="budgetWrap" aria-label="Figure 6: median time per stage against the 11 ms and 33 ms budgets">
+    <div class="budgetwrap" id="budgetWrap" aria-label="Figure 7: median time per stage against the 11 ms and 33 ms budgets">
       <div class="budget" id="budget"></div>
     </div>
     <div class="legend" id="legend"></div>
@@ -908,7 +1005,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   </section>
 
   <section class="sec" id="modelsSec" aria-labelledby="modelsHead">
-  <h2 class="sec" id="modelsHead"><span class="secno">5.</span> Models, licences and privacy</h2>
+  <h2 class="sec" id="modelsHead"><span class="secno">6.</span> Models, licences and privacy</h2>
   <div class="card">
     <h2>Download the models</h2>
     <p class="note" style="margin:0">ONNX files, no runtime needed beyond ONNX Runtime. The FPGA target is
@@ -948,7 +1045,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   </section>
 
   <section class="sec" id="moreSec" aria-labelledby="moreHead">
-  <h2 class="sec" id="moreHead"><span class="secno">6.</span> More: the world view on a room</h2>
+  <h2 class="sec" id="moreHead"><span class="secno">7.</span> More: the world view on a room</h2>
   <p class="lede" id="worldLede" style="margin:0"><b>The world view.</b> An ordinary webcam and this tab, nothing else: no install, no cloud,
     no depth camera. Three small models run on the laptop's GPU inside the page (YOLO26n-pose 12 MB, Apple's Depth Pro 2 S
     50 MB for depth in metres, YOLOE-26n 11 MB) and turn the video into a live 3D model of the room:
@@ -959,7 +1056,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   <div class="recs" id="recs" aria-label="Recording of this page">
     <figure>
       <video id="worldVideo" class="rec" src="media/fast-eyes-world-room.mp4?v=2026-12-06b" poster="media/fast-eyes-world-room-poster.jpg?v=2026-12-06b" controls muted loop playsinline preload="metadata"></video>
-      <figcaption class="note"><b class="fig">Figure 7.</b> <b>A room, no setup</b> (recorded on this page on 6 Dec 2026, 28 fps): one whole Timed Up and Go
+      <figcaption class="note"><b class="fig">Figure 8.</b> <b>A room, no setup</b> (recorded on this page on 6 Dec 2026, 28 fps): one whole Timed Up and Go
         trial, twice: first while the 3D view slowly orbits a point in the middle of the room (near things slide past far ones, so you can see it is 3D), then the same trial again from the
         camera's own view: she stands, walks about 3 m, turns, walks back and sits. Both people as upright mannequins, the chair and plants as tracked boxes, the room as about 31,000 points from
         the depth map. No tag, so distances are approximate: the depth is fitted on the floor with an assumed camera height of
@@ -971,6 +1068,30 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 
 </div>
 
+<script type="module">
+/* The magic windows (magicwin.js): section 1's box (Fig. 2c), section 3's objects (5a) and Sketchfab (5b). One camera and
+   one face tracker for the page, started by a click on any of them; display only. */
+import { MagicWindow, SketchfabView, SCENES, settings, setSetting, head, wireStage } from './magicwin.js?v=2026-12-15a';
+const $ = id => document.getElementById(id);
+const w1 = new MagicWindow({ stage: $('mwStage1'), canvas: $('mwCanvas1'), targets: true, onStatus: t => { $('mwStatus1').textContent = t; } });
+const w3 = new MagicWindow({ stage: $('mwStage3'), canvas: $('mwCanvas3'), targets: false, onStatus: t => { if (t) $('mwStatus3').innerHTML = `<b class="fig">Figure 5a.</b> ${t}`; } });
+const started = () => { for (const id of ['mwMsg1', 'mwMsg3']) $(id).hidden = true; $('mwStatus1').textContent = `Tracking your eyes (${head.delegate === 'GPU' ? 'on the GPU' : 'on the CPU'}): slide your head left and right.`; };
+const failed = e => { $('mwStatus1').textContent = `Head tracking did not start: ${e && e.name === 'NotAllowedError' ? 'the camera was not allowed' : (e && e.message) || e}`; };
+for (const st of ['mwStage1', 'mwStage3']) { wireStage($(st), { onStart: started, onError: failed }); $(st).addEventListener('click', () => { if (!head.on) for (const id of ['mwMsg1', 'mwMsg3']) $(id).querySelector('span').innerHTML = 'Loading the face model (3.8 MB) and asking for the camera…'; }); }
+head.listeners.add(started);
+for (const [k, s] of Object.entries(SCENES)) if (k !== 'tube') { const o = document.createElement('option'); o.value = k; o.textContent = s.label; $('mwScene3').appendChild(o); }
+$('mwScene3').value = 'helmet';
+$('mwScene3').addEventListener('change', () => w3.setScene($('mwScene3').value));
+// the object loads (from its source) once section 3 comes near the screen
+new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); w3.setScene($('mwScene3').value); } }, { rootMargin: '400px' }).observe($('mwStage3'));
+for (const n of ['1', '3']) $(`mwGain${n}`).addEventListener('input', e => { setSetting('gain', +e.target.value); for (const m of ['1', '3']) { $(`mwGain${m}`).value = settings.gain; $(`mwGainV${m}`).textContent = settings.gain.toFixed(2); } });
+const sf = new SketchfabView({ box: $('sfBox'), msg: $('sfMsg'), follow: () => $('sfFollow').checked });
+$('sfUrl').value = $('sfPick').value;
+$('sfLoad').addEventListener('click', () => sf.load($('sfUrl').value));
+$('sfUrl').addEventListener('keydown', e => { if (e.key === 'Enter') sf.load($('sfUrl').value); });
+$('sfPick').addEventListener('change', () => { const v = $('sfPick').value; if (v) { $('sfUrl').value = v; sf.load(v); } else { $('sfUrl').select(); $('sfUrl').focus(); } });
+window.fe = { head, settings, w1, w3, sf };   // tests
+</script>
 <script>
 'use strict';
 const MODELS = {
@@ -1971,7 +2092,7 @@ function s1PerfDraw(rows) {
   const short = l => l.replace(/^World: /, '').replace(/ \(.*$/, '');
   for (const r of parts) { const e = document.createElement('span'); e.innerHTML = `<span class="sw" style="background:var(${STAGES.find(x => x[0] === r.k)[2]})"></span>${short(r.label)} ${r.avg.toFixed(1)}`; lg.appendChild(e); }
   $('s1PerfNote').textContent = `Average ${sum.toFixed(1)} ms a frame over the last ${n} frames, measured in this tab (inference includes the GPU work and reading the result back). ` +
-    `Medians above: per run. Full table: section 4.`;
+    `Medians above: per run. Full table: section 5.`;
 }
 
 function drawBudget(rows) {
@@ -2513,6 +2634,8 @@ function ytCtl() {
 }
 function ytToggle() {                                           // the page's bar or a click on the picture: a pause the viewer chose stays
   if (!ytApiOk()) return; const p = yt.player, s = p.getPlayerState();
+  // play while section 1 is not running on the video: start source 2 (the video, its capture, the 3D view) in this click
+  if (s !== 1 && s !== 3 && !(yt.running && (ytPlayerMode() || yt.mode === 'tab')) && canCapture && !armBusy()) { s1Yt(); return; }
   if (s === 1 || s === 3) { yt.userPaused = true; p.pauseVideo(); } else { yt.userPaused = false; p.playVideo(); }
   ytCtl();
 }
