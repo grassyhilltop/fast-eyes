@@ -88,7 +88,7 @@ table.log th { color: var(--ink-3); font-weight: 600; }
     <button id="go" class="cta" type="button">Start webcam</button>
     <label>Scene <select id="scene"></select></label>
     <label title="The settings each version used (the experiment log at the bottom)">Version <select id="version">
-      <option value="v3" selected>v3 (now)</option><option value="v2">v2</option><option value="v1">v1 (the first try)</option></select></label>
+      <option value="v4" selected>v4 (now)</option><option value="v3">v3</option><option value="v2">v2</option><option value="v1">v1 (the first try)</option></select></label>
     <label title="How much the view moves for a head move. 1 is a real window; less is calmer.">Parallax <input id="gain" type="range" min="0" max="2.5" step="0.05"><b class="mono" id="gainV"></b></label>
     <label><input id="pipOn" type="checkbox" checked> Camera picture</label>
   </div>
@@ -194,7 +194,9 @@ table.log th { color: var(--ink-3); font-weight: 600; }
       <li><b>Track the head's centre, with a little of the eyes.</b> Between the eyes is physically right, but a small head turn
         then moves the view as much as a slide; testers expect the slide to lead. v2 used the head's centre (no turn effect);
         v3 mixes in a quarter of the eyes' motion.</li>
-      <li><b>Parallax 1 is too strong on a laptop.</b> At 1 (a real window) testers found it too much; v3 starts at 0.5.</li>
+      <li><b>Parallax 1 is too strong on a laptop.</b> At 1 (a real window) testers found it too much; v3 started at 0.5, and
+        the tester settled on 0.25 with a little strafe (0.2) in v4: a real window's motion, scaled down, reads better than
+        the full amount.</li>
       <li><b>One filter, not two.</b> v1 smoothed the people tracks and then the view again (added lag); one One Euro filter on the
         head is enough.</li>
       <li><b>Fullscreen helps a lot</b>, and the button belongs in the lower right, where video players keep it.</li>
@@ -209,10 +211,11 @@ table.log th { color: var(--ink-3); font-weight: 600; }
       <tr><th>Version</th><th>Date (ET)</th><th>Head</th><th>Window</th><th>Settings</th><th>What testers saw</th></tr>
       <tr><td>v1</td><td>14 Dec 2026, 2 AM</td><td>YOLO26n-pose eyes in 3D from Depth Pro 2 (here: iris points, no turn correction)</td><td>virtual, 1 m, at the camera</td><td>parallax 1.35, eyes, light smoothing</td><td>the view jumped and swung with head turns; no feeling of a window</td></tr>
       <tr><td>v2</td><td>14 Dec 2026, 3 PM</td><td>Face Landmarker irises; distance from their spacing, turn corrected; the head's centre</td><td>the 3D view's real rectangle on the screen</td><td>parallax 1, strafe 0</td><td>works, best in fullscreen; too strong at 1; distance drifts while sitting still</td></tr>
-      <tr><td>v3</td><td>15 Dec 2026</td><td>as v2, distance from the whole face's fit; a quarter of the eyes' motion</td><td>the same</td><td>parallax 0.5, head turn 0.25, strafe 0 (dial)</td><td>to be tested</td></tr>
+      <tr><td>v3</td><td>15 Dec 2026</td><td>as v2, distance from the whole face's fit; a quarter of the eyes' motion</td><td>the same</td><td>parallax 0.5, head turn 0.25, strafe 0 (dial)</td><td>works much better; the distance holds still; 0.5 still a little strong</td></tr>
+      <tr><td>v4</td><td>15 Dec 2026, 3 PM</td><td>as v3</td><td>the same</td><td>parallax 0.25, strafe 0.2 (the tester's tuning)</td><td>the default on both pages</td></tr>
     </table>
   </section>
 </div>
-<script type="module" src="app.js?v=2026-12-15a"></script>
+<script type="module" src="app.js?v=2026-12-15b"></script>
 </body>
 </html>

@@ -34,16 +34,18 @@ export const SCENES = {
    v2 (14 Dec, test page): the window is the 3D view's real place on the screen; head centre; iris distance corrected
       for the turn; parallax 1.
    v3 (15 Dec): distance from the whole face's fit (scaled by the iris distance, so steadier), a little of the head's
-      turn in the view (0.25), parallax 0.5. */
+      turn in the view (0.25), parallax 0.5.
+   v4 (15 Dec, the tester's tuning): as v3 with parallax 0.25 and strafe 0.2. */
 export const VERSIONS = {
   v1: { window: 'camera', dist: 'iris-raw', turn: 1, gain: 1.35, strafe: 0, smooth: 0.2, zMode: 'live' },
   v2: { window: 'screen', dist: 'iris', turn: 0, gain: 1, strafe: 0, smooth: 0.5, zMode: 'live' },
   v3: { window: 'screen', dist: 'face', turn: 0.25, gain: 0.5, strafe: 0, smooth: 0.5, zMode: 'live' },
+  v4: { window: 'screen', dist: 'face', turn: 0.25, gain: 0.25, strafe: 0.2, smooth: 0.5, zMode: 'live' },
 };
 const lsNum = (k, d) => { const v = parseFloat(localStorage.getItem(`mw.${k}`)); return isFinite(v) && v > 0 ? v : d; };
 export const settings = {
   scrCm: lsNum('scrCm', MAC_W[screen.width] || 34.5), hfov: lsNum('hfov', 76), camUp: lsNum('camUp', 0.6),
-  ...VERSIONS.v3, version: 'v3',
+  ...VERSIONS.v4, version: 'v4',
   skStrafe: 0.5, skGlass: 0.6,       // Sketchfab: 0 turns round a point between the camera and the model, 1 slides; where that point is
 };
 export const screenGuessed = () => !localStorage.getItem('mw.scrCm') && !!MAC_W[screen.width];
@@ -92,8 +94,11 @@ export function startHead() {
     for (const fn of head.listeners) fn();
   })().catch(e => { startP = null; throw e; });
 }
+const anyVisible = () => [...windows].some(w => w.visible && !w.guide) || [...skViews].some(x => x.visible && x.api);
 function onFrame() {
   const v = head.video; if (!lm || !v || !v.videoWidth) return;
+  if (!anyVisible() && !document.fullscreenElement) { head.last = null; return; }   // nothing on screen uses it: the GPU rests
+  if (head.pause && head.pause()) { head.last = null; return; }                    // the page asks it to rest (the main page: while the arm is armed)
   let ts = performance.now(); if (ts <= lastTs) ts = lastTs + 1; lastTs = ts;
   const t0 = performance.now(), r = lm.detectForVideo(v, ts);
   head.ms = performance.now() - t0; head.frames.push(t0); while (head.frames.length && t0 - head.frames[0] > 1000) head.frames.shift();
@@ -156,10 +161,8 @@ const gltf = new GLTFLoader(), draco = new DRACOLoader().setDecoderPath('https:/
 gltf.setDRACOLoader(draco);
 export class MagicWindow {
   /* stage: the element that goes fullscreen; canvas: drawn in; targets: Johnny Lee's targets in the tube; onStatus(text) */
-  constructor({ stage, canvas, targets = true, onStatus = () => {} }) {
-    this.stage = stage; this.canvas = canvas; this.targets = targets; this.onStatus = onStatus; this.visible = true;
-    const R = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-    R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
+  constructor({ stage, canvas, targets = true, onStatus = () => {}, pip = false, guide = false }) {
+    this.stage = stage; this.canvas = canvas; this.targets = targets; this.onStatus = onStatus; this.visible = false; this.guide = guide; this.renderer = null;
     const S = this.scene = new THREE.Scene(); S.background = new THREE.Color(0x000000);
     this.envDone = false;
     S.add(new THREE.HemisphereLight(0xffffff, 0x222233, 1.2));
@@ -168,9 +171,20 @@ export class MagicWindow {
     this.tube = new THREE.Group(); S.add(this.tube); this.objs = new THREE.Group(); S.add(this.objs);
     this.name = 'tube'; this.key = ''; this.fit = null; this.mixer = null; this.splat = null; this.spark = null; this.e = null;
     this.clock = new THREE.Clock();
-    new IntersectionObserver(es => { for (const x of es) this.visible = x.isIntersecting; }).observe(canvas);
+    this.io = new IntersectionObserver(es => { for (const x of es) this.visible = x.isIntersecting; }); this.io.observe(canvas);
+    if (pip) this.pip = makePip(stage);
     windows.add(this); loopStart();
   }
+  gl() {
+    if (this.renderer) return this.renderer;
+    const R = this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    R.setPixelRatio(Math.min(2, devicePixelRatio)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping;
+    this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onStatus('The 3D view lost its graphics context (too many 3D views at once?); it comes back when the browser allows.'); });
+    this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.key = ''; this.onStatus(''); });
+    return R;
+  }
+  // after fullscreen (or anything that moves the page), measure again: an observer can miss the change back
+  remeasure() { this.io.unobserve(this.canvas); this.visible = true; this.io.observe(this.canvas); this.key = ''; }
   // the window's rectangle: the canvas on the screen, or (v1) a virtual window the size of the webcam's view at the camera
   rect() {
     const r = screenRect(this.canvas);
@@ -182,7 +196,7 @@ export class MagicWindow {
     this.name = name; this.objs.clear(); this.mixer = null; this.fit = null; this.key = '';
     if (this.splat) { this.scene.remove(this.splat); try { this.splat.dispose(); } catch (_) { /* gone */ } this.splat = null; }
     const S = SCENES[name]; if (!S || name === 'tube') { this.onStatus(''); return; }
-    if (!this.envDone) { this.scene.environment = new THREE.PMREMGenerator(this.renderer).fromScene(new RoomEnvironment(), 0.04).texture; this.scene.environmentIntensity = 0.9; this.envDone = true; }
+    if (!this.envDone) { this.scene.environment = new THREE.PMREMGenerator(this.gl()).fromScene(new RoomEnvironment(), 0.04).texture; this.scene.environmentIntensity = 0.9; this.envDone = true; }
     this.onStatus(`Loading ${S.label}…`);
     try {
       let root;
@@ -194,7 +208,7 @@ export class MagicWindow {
         if (S.anim && g.animations.length) { this.mixer = new THREE.AnimationMixer(root); this.mixer.clipAction(g.animations[0]).play(); }
       } else if (S.kind === 'splat') {
         const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark');
-        if (!this.spark) { this.spark = new SparkRenderer({ renderer: this.renderer }); this.scene.add(this.spark); }
+        if (!this.spark) { this.spark = new SparkRenderer({ renderer: this.gl() }); this.scene.add(this.spark); }
         const mesh = new SplatMesh({ url: S.url }); await mesh.initialized;
         if (this.name !== name) { try { mesh.dispose(); } catch (_) { /* gone */ } return; }
         this.scene.add(mesh); this.splat = mesh; this.onStatus('A room at quarter scale (1 m wide and deep), its open side just behind the screen.');
@@ -249,7 +263,8 @@ export class MagicWindow {
     return this.e;
   }
   render() {
-    const c = this.canvas, r = c.getBoundingClientRect(); if (!(r.width > 0) || !this.visible || document.hidden) return;
+    const c = this.canvas, r = c.getBoundingClientRect(); if (!(r.width > 0) || !this.visible || document.hidden || this.lost) return;
+    this.gl(); if (this.pip) pipDraw(this.pip);
     const dpr = Math.min(2, devicePixelRatio);
     if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) this.renderer.setSize(r.width, r.height, false);
     const R = this.rect(); this.place(R);
@@ -264,6 +279,22 @@ export class MagicWindow {
     this.lastE = E; this.lastR = R;
   }
 }
+function makePip(stage) {
+  const d = document.createElement('div'); d.className = 'mwpip'; d.hidden = true;
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; const c = document.createElement('canvas');
+  d.append(v, c); stage.appendChild(d); return { d, v, c, ctx: c.getContext('2d') };
+}
+function pipDraw(p) {
+  const hv = head.video; if (!hv || !hv.srcObject) { p.d.hidden = true; return; }
+  if (p.v.srcObject !== hv.srcObject) { p.v.srcObject = hv.srcObject; p.v.play().catch(() => {}); }
+  p.d.hidden = false;
+  if (p.c.width !== hv.videoWidth && hv.videoWidth) { p.c.width = hv.videoWidth; p.c.height = hv.videoHeight; }
+  p.ctx.clearRect(0, 0, p.c.width, p.c.height);
+  if (!head.last || !headLive()) return;
+  const { ax, ay, bx, by } = head.last, k = p.c.width / 640;
+  p.ctx.fillStyle = '#22d3ee'; for (const [x, y] of [[ax, ay], [bx, by]]) { p.ctx.beginPath(); p.ctx.arc(x, y, 6 * k, 0, 7); p.ctx.fill(); }
+}
+document.addEventListener('fullscreenchange', () => { setTimeout(() => { for (const w of windows) w.remeasure(); }, 50); });
 let looping = false;
 function loopStart() {
   if (looping) return; looping = true;
@@ -291,8 +322,9 @@ export class SketchfabView {
     this.box = box; this.msg = msg; this.wantFollow = follow; this.api = null; this.base = null; this.t = 0; this.guides = null;
     if (guides) {
       const c = document.createElement('canvas'); c.className = 'skguides'; box.prepend(c);
-      this.guides = new MagicWindow({ stage: box, canvas: c, targets: false });
+      this.guides = new MagicWindow({ stage: box, canvas: c, targets: false, guide: true });
     }
+    this.visible = false; new IntersectionObserver(es => { for (const x of es) this.visible = x.isIntersecting; }).observe(box);
     skViews.add(this); loopStart();
   }
   setGuides(on) { this.box.classList.toggle('guided', !!on); if (this.guides) this.guides.canvas.hidden = !on; }

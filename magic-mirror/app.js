@@ -1,5 +1,5 @@
 /* Fast Eyes, magic window test page: every dial of the shared magic window (../magicwin.js). */
-import { settings, setSetting, useVersion, head, headLive, startHead, calibrate50, screenGuessed, MagicWindow, SketchfabView, SCENES, wireStage } from '../magicwin.js?v=2026-12-15a';
+import { settings, setSetting, useVersion, head, headLive, startHead, calibrate50, screenGuessed, MagicWindow, SketchfabView, SCENES, wireStage } from '../magicwin.js?v=2026-12-15b';
 
 const $ = id => document.getElementById(id);
 const status = (t, bad) => { $('status').textContent = t; $('status').style.color = bad ? 'var(--accent)' : ''; };

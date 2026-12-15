@@ -1,9 +1,21 @@
-# fast-eyes
+# Fast Eyes
 
-Fast Eyes is an educational library for the foundations of fast, local AI perception, as a robot or other physical AI
-needs it with no internet: webcam (or a video, or a shared screen) to people, heads, hands, things and depth in 3D, live,
-on the laptop's GPU through WebGPU, with a simulated (or real) SO-101 arm that stops for people. No install, nothing
-uploaded.
+**Joel Sadler · University of Virginia**
+
+[**▶ Try it live**](https://grassyhilltop.github.io/fast-eyes/) · [**Video**](https://www.loom.com/share/b4614627067643348b1bb64cee46b510) ·
+[**Magic window test page**](https://grassyhilltop.github.io/fast-eyes/magic-mirror/)
+
+![The magic window: a webcam tracks your eyes and the screen becomes a window into a box behind it](media/magic-window.gif)
+
+*The magic window (section 1 of the page): your eyes are tracked with the webcam and the 3D view is drawn from where they
+are, through the screen as a window, after Johnny Lee's 2007 Wii Remote demo. Here the eye follows a scripted path.*
+
+Fast Eyes is an educational library for teaching the foundations of fast, local AI perception: what a robot or any other
+physical AI needs when there is no internet and it has to act on its own sensors. In the browser, on the laptop's GPU
+(WebGPU), it turns a webcam (or a video, or a shared screen) into people, heads, hands, things and depth in 3D, live, with
+a simulated (or real) SO-101 arm that stops for people. No install, nothing uploaded. It suits introductory AI courses
+with low-cost robot kits; it extends our PodBay work (AAAI 2027), which teaches small language models to see and act
+safely in the real world.
 
 ## Measured speed
 
@@ -95,3 +107,13 @@ in `index.html` when you change it.
   a real window); fullscreen button in the lower right; a click on a window starts the camera. Sketchfab: the camera
   slides and turns about a point in front of the model (a turn-to-slide dial on the test page) instead of orbiting the
   model's centre.
+
+## Round 4 (15 Dec 2026)
+
+* The page reads as a research post: author line, Try it / Video / Code badges, a PodBay (AAAI 2027) mention.
+* Magic window v4 everywhere: parallax 0.25, strafe 0.2 (the tester's tuning). The webcam's picture with the eye dots in
+  each window's lower right. Head tracking starts by itself once the camera is allowed (section 1 or 2 opens the
+  webcam, or the browser already allows it); the face model runs only while a window is on screen, and rests while the
+  arm is armed. Windows get their WebGL context when they first show, and re-measure after fullscreen.
+* Figures 5a and 5b share their rows (CSS subgrid), so the two views line up.
+* `media/magic-window.gif`: the README's hero, rendered from the test page with a scripted eye path.
