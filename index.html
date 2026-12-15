@@ -32,7 +32,7 @@
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body);
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 40px; }
+  padding-block: 14px 40px; }
 .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
 header h1 { font: 800 clamp(26px, 4vw, 38px)/1.1 var(--f-head); margin: 0; letter-spacing: -.01em; text-wrap: balance; }
 header p { margin: 6px 0 0; color: var(--ink-2); max-width: 75ch; }
@@ -96,12 +96,14 @@ section.sec .lede a, .mwfig a { color: var(--accent); }
 h2.sethead { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-2); }
 /* The landing: the title, the two paragraphs and the demo in one centred column as wide as the video, sized so that
    section 1's heading shows above the fold on a laptop */
-.intro { width: min(100%, calc(44vh * 16 / 9)); min-width: min(100%, 640px); margin: 0 auto; display: grid; gap: 12px; }
+.intro { width: min(100%, calc(45vh * 16 / 9)); min-width: min(100%, 640px); margin: 0 auto; display: grid; gap: 10px; }
 .intro header h1 { text-align: center; }
+#ytHead { margin-top: 0; }                     /* section 1 right under the demo: its heading above the fold */
 .intro header p a { color: var(--accent); }
-.intro header p.byline { margin: 0; font-size: 15px; color: var(--ink-2); }
+.intro header p.byline { margin: 2px 0 0; text-align: center; font-size: 15px; color: var(--ink-2); }
+button.cta.s2go { padding: 9px 16px; gap: 8px; }
 .byrow { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 2px; }
-.badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px; background: var(--ink); color: var(--bg);
   font: 600 13px/1.2 var(--f-body); text-decoration: none; }
 .badge:hover { background: var(--accent); color: var(--accent-ink); }
@@ -414,12 +416,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   <div class="intro" id="intro">
   <header>
     <h1>Fast Eyes</h1>
-    <div class="byrow"><p class="byline">Joel Sadler · University of Virginia</p>
-    <nav class="badges" aria-label="Links">
-      <a class="badge" href="#ytSec"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Try it</a>
-      <a class="badge" href="https://www.loom.com/share/b4614627067643348b1bb64cee46b510" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Video</a>
-      <a class="badge" href="https://github.com/grassyhilltop/fast-eyes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
-    </nav></div>
+    <p class="byline">Joel Sadler · University of Virginia</p>
     <p><b>Fast Eyes is an educational library for teaching the foundations of fast, local AI perception</b>: what a robot or
       any other physical AI needs when there is no internet and it has to act on its own sensors. A small model on a laptop
       finds people, their heads and hands, the things around them and how far away they are in a few milliseconds a frame
@@ -429,12 +426,16 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       stops when someone comes too close. No kit? Try it below with your webcam and the simulated arm. Everything runs in this
       tab on your GPU (WebGPU); nothing is uploaded. It extends our <a href="https://grassyhilltop.github.io/pod-bay/" target="_blank" rel="noopener">PodBay</a> work (AAAI 2027), which teaches small language
       models to see and act safely in the real world.</p>
+    <nav class="badges" aria-label="Links">
+      <a class="badge" href="#ytSec"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Try it</a>
+      <a class="badge" href="https://www.loom.com/share/b4614627067643348b1bb64cee46b510" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Video</a>
+      <a class="badge" href="https://github.com/grassyhilltop/fast-eyes" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code</a>
+    </nav>
   </header>
   <figure class="hero" id="hero">
     <div class="herobox"><iframe id="heroVideo" src="https://www.loom.com/embed/b4614627067643348b1bb64cee46b510?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true&amp;t=0"
       title="Fast Eyes demo video" allow="fullscreen; picture-in-picture; autoplay" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <figcaption class="note"><b class="fig">Figure 1.</b> <b>Demo</b> (test recording, Dec 2026): pose and head tracking on a webcam, the live 3D
-      view, then the simulated and real SO-101 robot arm. Try it yourself below, one click.</figcaption>
+    <figcaption class="note"><b class="fig">Figure 1.</b> <b>Demo</b> (Dec 2026): head and pose tracking, the live 3D view, the SO-101 arm.</figcaption>
   </figure>
   </div>
 
@@ -567,12 +568,14 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
     <h2 class="sec" id="robotHead"><span class="secno">2.</span> The robot: webcam, wrist camera, 8×8 depth and the arm</h2>
     <div class="recs">
       <figure>
-        <video id="armVideo" class="rec" src="media/fast-eyes-world-arm.mp4?v=2026-12-03c" poster="media/fast-eyes-world-arm-poster.jpg?v=2026-12-03c" controls muted loop playsinline preload="metadata"></video>
-        <figcaption class="note"><b class="fig">Figure 3.</b> <b>With a printed tag and the robot arm</b> (3 Dec 2026, 28 fps): the tag on the floor measures
-          the camera (focal length, height); the SO-101 is drawn from its URDF beside her with simulated angles, and its reach
-          ring turns red when one of her joints is inside it. Clip: US Army conditioning drill (public domain), tag added.</figcaption>
+        <div class="lbox"><iframe src="https://www.loom.com/embed/ddc9d80776c44ae9aed58ebdd29d9760?hide_owner=true&amp;hide_share=true&amp;hide_title=true&amp;hideEmbedTopBar=true&amp;t=0"
+          title="The real SO-101 arm with Fast Eyes" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+        <figcaption class="note"><b class="fig">Figure 3.</b> <b>The real arm</b> (recorded 11 Dec 2026, “Quick stop reaction time”):
+          the SO-101 on the desk with this dashboard on the laptop beside it, what section 2 looks like with the arm
+          connected. No robot? The simulated arm below works with just the webcam.</figcaption>
       </figure>
       <div class="note secnote">
+        <p><button id="s2Cam" type="button" class="cta on s2go"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Start the webcam here</button></p>
         <p>The live dashboard (Fig. 4): the webcam with the detector's boxes (Fig. 4a) and, with the World view on, its 3D
           view (4b); with the SO-101 connected, its wrist camera (4c), the 8×8 depth sensor on the wrist (4d), the arm in the
           3D view, the map its sensor builds, and the motion controls (World view card).</p>
@@ -653,8 +656,8 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 
     <section class="sec mwsec" id="mwSec" aria-labelledby="mwHead">
       <h2 class="sec" id="mwHead"><span class="secno">3.</span> Magic window: head-tracked 3D objects</h2>
-      <p class="lede" style="margin:0">The window of Fig. 2c with real things behind the glass: scanned and modelled objects, a small
-        room, and any model on Sketchfab. Click a view to start head tracking (one camera for the whole page). The test page
+      <p class="lede" style="margin:0">The window of Fig. 2c with real things behind the glass: scanned and modelled objects and any
+        model on Sketchfab. Click a view to start head tracking (one camera for the whole page). The test page
         has every dial: <a href="magic-mirror/">magic-mirror/</a>.</p>
       <div class="mwduo">
         <figure class="mwfig">
@@ -664,7 +667,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
             <div class="mwmsg" id="mwMsg3"><span><b>Click to start head tracking</b></span></div>
             <div class="ptitle">Fig. 5a · objects</div></div>
           <figcaption class="note" id="mwStatus3"><b class="fig">Figure 5a.</b> Objects just behind the glass: the Stanford bunny,
-            Khronos glTF samples, Littlest Tokyo, our sample room at quarter scale.</figcaption>
+            Khronos glTF samples and Littlest Tokyo.</figcaption>
         </figure>
         <figure class="mwfig">
           <div class="mwbar sfrow"><input id="sfUrl" type="url" placeholder="https://sketchfab.com/3d-models/…" aria-label="A Sketchfab model link (Enter loads it)">
@@ -1065,7 +1068,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
   </section>
 
   <section class="sec" id="moreSec" aria-labelledby="moreHead">
-  <h2 class="sec" id="moreHead"><span class="secno">7.</span> More: the world view on a room</h2>
+  <h2 class="sec" id="moreHead"><span class="secno">7.</span> More recordings: the world view on a room, and with a tag</h2>
   <p class="lede" id="worldLede" style="margin:0"><b>The world view.</b> An ordinary webcam and this tab, nothing else: no install, no cloud,
     no depth camera. Three small models run on the laptop's GPU inside the page (YOLO26n-pose 12 MB, Apple's Depth Pro 2 S
     50 MB for depth in metres, YOLOE-26n 11 MB) and turn the video into a live 3D model of the room:
@@ -1082,6 +1085,12 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
         the depth map. No tag, so distances are approximate: the depth is fitted on the floor with an assumed camera height of
         1.2 m and an assumed 65° field of view, and the camera pans a little to follow her. Clip: the CDC's “The Timed Up and
         Go (TUG) Test” (public domain), the 14 s wide shot of the trial.</figcaption>
+    </figure>
+    <figure>
+        <video id="armVideo" class="rec" src="media/fast-eyes-world-arm.mp4?v=2026-12-03c" poster="media/fast-eyes-world-arm-poster.jpg?v=2026-12-03c" controls muted loop playsinline preload="metadata"></video>
+        <figcaption class="note"><b class="fig">Figure 9.</b> <b>With a printed tag and the robot arm</b> (3 Dec 2026, 28 fps): the tag on the floor measures
+          the camera (focal length, height); the SO-101 is drawn from its URDF beside her with simulated angles, and its reach
+          ring turns red when one of her joints is inside it. Clip: US Army conditioning drill (public domain), tag added.</figcaption>
     </figure>
   </div>
   </section>
@@ -1108,7 +1117,7 @@ if (navigator.permissions && navigator.permissions.query) navigator.permissions.
   const watch = () => new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); autoStart(); } }).observe($('mwStage1'));
   if (p.state === 'granted') watch(); p.onchange = () => { if (p.state === 'granted') autoStart(); };
 }).catch(() => {});
-for (const [k, s] of Object.entries(SCENES)) if (k !== 'tube') { const o = document.createElement('option'); o.value = k; o.textContent = s.label; $('mwScene3').appendChild(o); }
+for (const [k, s] of Object.entries(SCENES)) if (k !== 'tube' && k !== 'room') { const o = document.createElement('option'); o.value = k; o.textContent = s.label; $('mwScene3').appendChild(o); }
 $('mwScene3').value = 'helmet';
 $('mwScene3').addEventListener('change', () => w3.setScene($('mwScene3').value));
 // the object loads (from its source) once section 3 comes near the screen
@@ -4385,6 +4394,7 @@ function stopFlash(reason, { t } = {}) {
 const stopFlashT = setInterval(() => { if (arm.mod && arm.mod.onHold) { arm.mod.onHold(stopFlash); clearInterval(stopFlashT); } }, 500);   // once the arm is loaded
 
 $('btnCam').addEventListener('click', () => { remember('cam', true); startStream('cam'); });
+$('s2Cam').addEventListener('click', () => { $('btnCam').click(); $('duo').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
 $('btnRun').addEventListener('click', () => { if (active === 'main' && running) pauseMain(); else resumeMain(); });
 $('btnBack').addEventListener('click', resumeMain);
 $('btnYt').addEventListener('click', s1Toggle);

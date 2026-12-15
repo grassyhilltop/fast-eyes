@@ -10,6 +10,12 @@
 *The magic window (section 1 of the page): your eyes are tracked with the webcam and the 3D view is drawn from where they
 are, through the screen as a window, after Johnny Lee's 2007 Wii Remote demo. Here the eye follows a scripted path.*
 
+![The real SO-101 arm beside the laptop running Fast Eyes, then the dashboard with the simulated arm next to a person](media/robot-arm.gif)
+
+*The robot (section 2): the real SO-101 on the desk with the dashboard on the laptop (from the
+[recording](https://www.loom.com/share/ddc9d80776c44ae9aed58ebdd29d9760), 11 Dec 2026), then the dashboard itself: a
+person in 3D from one webcam, the simulated arm beside them with its reach ring.*
+
 Fast Eyes is an educational library for teaching the foundations of fast, local AI perception: what a robot or any other
 physical AI needs when there is no internet and it has to act on its own sensors. In the browser, on the laptop's GPU
 (WebGPU), it turns a webcam (or a video, or a shared screen) into people, heads, hands, things and depth in 3D, live, with
@@ -117,3 +123,11 @@ in `index.html` when you change it.
   arm is armed. Windows get their WebGL context when they first show, and re-measure after fullscreen.
 * Figures 5a and 5b share their rows (CSS subgrid), so the two views line up.
 * `media/magic-window.gif`: the README's hero, rendered from the test page with a scripted eye path.
+
+## Round 5 (15 Dec 2026)
+
+* Badges (Try it, Video, Code) under the intro text.
+* Section 2 opens with the real arm's recording (Figure 3, Loom) and a Start the webcam button; the older tag-and-arm
+  recording moves to section 7 (Figure 9).
+* Section 3 drops the quarter-scale room (it stays on the test page).
+* README: `media/robot-arm.gif` (the real arm from the Loom recording's public preview, then the dashboard recording).
