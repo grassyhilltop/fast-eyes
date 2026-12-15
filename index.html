@@ -98,6 +98,7 @@ h2.sethead { font-size: clamp(18px, 2.2vw, 22px); color: var(--ink-2); }
    section 1's heading shows above the fold on a laptop */
 .intro { width: min(100%, calc(44vh * 16 / 9)); min-width: min(100%, 640px); margin: 0 auto; display: grid; gap: 12px; }
 .intro header h1 { text-align: center; }
+.intro header p a { color: var(--accent); }
 .intro header p.byline { margin: 0; font-size: 15px; color: var(--ink-2); }
 .byrow { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 2px; }
 .badges { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
@@ -426,7 +427,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
       a robot arm that stops before it reaches a person.</p>
     <p>It suits introductory AI courses with low-cost robot kits such as the SO-101 arm; one sample project is a robot that
       stops when someone comes too close. No kit? Try it below with your webcam and the simulated arm. Everything runs in this
-      tab on your GPU (WebGPU); nothing is uploaded. It extends our PodBay work (AAAI 2027), which teaches small language
+      tab on your GPU (WebGPU); nothing is uploaded. It extends our <a href="https://grassyhilltop.github.io/pod-bay/" target="_blank" rel="noopener">PodBay</a> work (AAAI 2027), which teaches small language
       models to see and act safely in the real world.</p>
   </header>
   <figure class="hero" id="hero">

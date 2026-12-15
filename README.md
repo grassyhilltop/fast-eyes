@@ -14,7 +14,7 @@ Fast Eyes is an educational library for teaching the foundations of fast, local 
 physical AI needs when there is no internet and it has to act on its own sensors. In the browser, on the laptop's GPU
 (WebGPU), it turns a webcam (or a video, or a shared screen) into people, heads, hands, things and depth in 3D, live, with
 a simulated (or real) SO-101 arm that stops for people. No install, nothing uploaded. It suits introductory AI courses
-with low-cost robot kits; it extends our PodBay work (AAAI 2027), which teaches small language models to see and act
+with low-cost robot kits; it extends our [PodBay](https://grassyhilltop.github.io/pod-bay/) work (AAAI 2027), which teaches small language models to see and act
 safely in the real world.
 
 ## Measured speed
