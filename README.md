@@ -5,17 +5,19 @@
 [**▶ Try it live**](https://grassyhilltop.github.io/fast-eyes/) · [**Video**](https://www.loom.com/share/b4614627067643348b1bb64cee46b510) ·
 [**Magic window test page**](https://grassyhilltop.github.io/fast-eyes/magic-mirror/)
 
-![The real SO-101 arm on a desk beside a laptop running Fast Eyes, then the Fast Eyes page driving it: the control panel, the arm in 3D, the wrist camera and the webcam with what each detects](media/robot-arm.gif)
+<p align="center"><img src="media/robot-arm.gif" width="720" alt="The real SO-101 arm on a desk beside a laptop running Fast Eyes; a hand comes up beside the arm and it holds still, then moves again once the hand is gone; then the Fast Eyes page driving it: the control panel, the arm in 3D, the wrist camera and the webcam with what each detects"></p>
 
-*The robot (section 2): the real SO-101 on the desk, then the Fast Eyes page driving it, from the
-[recording](https://www.loom.com/share/ddc9d80776c44ae9aed58ebdd29d9760) of 11 Dec 2026: the arm in 3D from its own
-joint angles, the wrist camera and the webcam with what each one detects, and the control panel with the stops on
-(8×8 depth sensor, hands at the wrist, people).*
+*The robot (section 2), from the [recording](https://www.loom.com/share/ddc9d80776c44ae9aed58ebdd29d9760) of 11 Dec
+2026: the real SO-101 on the desk; a hand comes up beside it and it holds still, then carries on once the hand is gone;
+then the Fast Eyes page driving it: the arm in 3D from its own joint angles, the wrist camera and the webcam with what
+each one detects, and the control panel with the stops on (8×8 depth sensor, hands at the wrist, people).*
 
-![The magic window: a webcam tracks your eyes and the screen becomes a window into a box behind it](media/magic-window.gif)
+<p align="center"><img src="media/magic-window.gif" width="720" alt="The magic window: a laptop showing a 3D box of targets that keeps its shape as the viewer moves, then the page itself with the tracked face in the webcam picture in the corner"></p>
 
 *The magic window (section 1 of the page): your eyes are tracked with the webcam and the 3D view is drawn from where they
-are, through the screen as a window, after Johnny Lee's 2007 Wii Remote demo. Here the eye follows a scripted path.*
+are, through the screen as a window, after Johnny Lee's 2007 Wii Remote demo. From the
+[recording](https://www.loom.com/share/1cfb9d87c05a44389a515bec08cf7771): the laptop filmed with a phone from behind the
+viewer's head as they move, then the page with the webcam picture in the corner.*
 
 Fast Eyes is an educational library for teaching the foundations of fast, local AI perception: what a robot or any other
 physical AI needs when there is no internet and it has to act on its own sensors. In the browser, on the laptop's GPU
