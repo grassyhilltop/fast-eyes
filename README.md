@@ -5,16 +5,17 @@
 [**▶ Try it live**](https://grassyhilltop.github.io/fast-eyes/) · [**Video**](https://www.loom.com/share/b4614627067643348b1bb64cee46b510) ·
 [**Magic window test page**](https://grassyhilltop.github.io/fast-eyes/magic-mirror/)
 
+![The real SO-101 arm on a desk beside a laptop running Fast Eyes, then the Fast Eyes page driving it: the control panel, the arm in 3D, the wrist camera and the webcam with what each detects](media/robot-arm.gif)
+
+*The robot (section 2): the real SO-101 on the desk, then the Fast Eyes page driving it, from the
+[recording](https://www.loom.com/share/ddc9d80776c44ae9aed58ebdd29d9760) of 11 Dec 2026: the arm in 3D from its own
+joint angles, the wrist camera and the webcam with what each one detects, and the control panel with the stops on
+(8×8 depth sensor, hands at the wrist, people).*
+
 ![The magic window: a webcam tracks your eyes and the screen becomes a window into a box behind it](media/magic-window.gif)
 
 *The magic window (section 1 of the page): your eyes are tracked with the webcam and the 3D view is drawn from where they
 are, through the screen as a window, after Johnny Lee's 2007 Wii Remote demo. Here the eye follows a scripted path.*
-
-![The real SO-101 arm beside the laptop running Fast Eyes, then the dashboard with the simulated arm next to a person](media/robot-arm.gif)
-
-*The robot (section 2): the real SO-101 on the desk with the dashboard on the laptop (from the
-[recording](https://www.loom.com/share/ddc9d80776c44ae9aed58ebdd29d9760), 11 Dec 2026), then the dashboard itself: a
-person in 3D from one webcam, the simulated arm beside them with its reach ring.*
 
 Fast Eyes is an educational library for teaching the foundations of fast, local AI perception: what a robot or any other
 physical AI needs when there is no internet and it has to act on its own sensors. In the browser, on the laptop's GPU
