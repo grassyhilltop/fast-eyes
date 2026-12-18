@@ -1,10 +1,31 @@
 <!doctype html>
+<!-- Fast Eyes with MantisClaw: this page is the MantisClaw page (grassyhilltop/mantisclaw commit c8b73e2), with its mantis/ files
+     copied here and loaded from here; Fast Eyes without the agent is at local/. The MantisClaw notes follow.
+     MantisClaw page. This file is Fast Eyes' index.html, copied from fast-eyes commit 4af5891
+     (4af5891dc3c6fbea629df314e20f560d29b8eadd), with these edits and nothing else:
+       1. <base href="/fast-eyes/"> first in <head>, so every model, mesh, media file and module still loads from the
+          Fast Eyes site on the same origin;
+       2. the title and the description;
+       3. the MantisClaw stylesheet and the style of the MantisClaw card, last in <head>;
+       4. the MantisClaw card, first in the page (<section id="mantisIntro">): what this is, and three ways to start;
+       5. the heading ("Fast Eyes with MantisClaw") and its two paragraphs, which also say what MantisClaw adds; the
+          byline under the heading is the author's, kept at their request; four code comments are reworded so that
+          they name no one;
+       6. at the end of <body>: a click handler for in-page "#" links (the base tag would send them to Fast Eyes),
+          the card's buttons, and the MantisClaw scripts, by absolute path;
+       7. the webcam never starts by itself: the magic windows (Fig. 2c, 5a) start head tracking unasked only after
+          the webcam was started on this page in this visit, and otherwise show a red "Start my webcam" button (its
+          style is last in <head>); the webcam is not reopened from the last visit (restoreSession);
+       8. cloud mode ("Objects on the GPU server", mantis/cloud.js): in processFrame, one marked branch takes the
+          server's boxes in place of the object model's while cloud.js says the server keeps up, and its script tag.
+     To update: copy the newer Fast Eyes index.html and make the same edits. -->
 <html lang="en">
 <head>
+<base href="/fast-eyes/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fast Eyes</title>
-<meta name="description" content="Fast Eyes, an educational library for fast local AI perception: body, head and hand tracking, objects and depth from an ordinary webcam, live in 3D, in the browser on the laptop's GPU (WebGPU), with a simulated robot arm that stops for people. Nothing is uploaded.">
+<title>Fast Eyes with MantisClaw</title>
+<meta name="description" content="MantisClaw: the Fast Eyes camera-perception page (people, hands, objects and depth from a webcam, live in 3D, in the browser) with an agent you can talk to. The agent can only press the page's own controls; its language model runs on your own computer or on a Colab GPU you start.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700;800&display=swap">
@@ -387,7 +408,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 .main.dash #world { grid-area: w3d; aspect-ratio: auto; min-height: 420px; }
 .main.dash #wristPanel { grid-area: wrist; } .main.dash #stage { grid-area: cam; } .main.dash #tofPanel { grid-area: tof; }
 .main.dash #worldSlot { grid-area: w3d; aspect-ratio: auto; min-height: 420px; }
-/* Computer: the bar and all four views fit one screen (Joel's MacBook, 1492 x 812). --cbH is the control bar's height
+/* Computer: the bar and all four views fit one screen (the author's MacBook, 1492 x 812). --cbH is the control bar's height
    (a ResizeObserver keeps it); the views take the rest of the window, 400 to 760 px. The right column is exactly three
    16:9 panels as tall as the 3D view, so its width follows the height; with fewer panels the 3D view keeps two panels'
    height. The webcam picture is fitted inside its panel whatever its shape. */
@@ -401,6 +422,38 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 }
 @media (max-width: 900px) { .main.world-on .duo, .main.dash .duo { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; } .main.dash #world, .main.dash #worldSlot { grid-area: auto; aspect-ratio: 16 / 9; min-height: 0; } .main.dash #wristPanel, .main.dash #stage, .main.dash #tofPanel { grid-area: auto; } #duo { order: 0; } }
 </style>
+<link rel="stylesheet" href="mantis/mantis.css?v=2026-12-17k">
+<style id="mantisIntroStyle">
+/* The MantisClaw card at the top: the page's own card, buttons and colours. */
+.mantis-intro { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; margin-right: 0; }
+.mantis-intro h2 { font: 800 20px/1.2 var(--f-head); margin: 0; letter-spacing: -.01em; color: var(--ink); text-transform: none; }
+.mantis-intro h2 small { font: 500 14px/1.2 var(--f-body); color: var(--ink-2); margin-left: 6px; letter-spacing: 0; }
+.mantis-intro p { margin: 4px 0 0; color: var(--ink-2); max-width: 78ch; }
+.mantis-intro p b { color: var(--ink); }
+.mantis-intro a { color: var(--accent); }
+.mantis-intro .mi-go { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.mantis-intro .mi-btn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px/1.2 var(--f-body); padding: 9px 14px; border-radius: 10px;
+  border: 2px solid var(--accent); background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.mantis-intro kbd { font: 600 13px/1 var(--f-mono, ui-monospace, monospace); padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); }
+.mantis-intro .mi-btn:hover { filter: brightness(1.08); }
+.mantis-intro .mi-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mantis-intro .mi-foot { grid-column: 1 / -1; font-size: 13px; margin: 0; max-width: none; }
+.mantis-intro #mantisIntroMsg:empty { display: none; }
+.mantis-intro #mantisIntroMsg { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ink); max-width: none; }
+@media (min-width: 641px) { .mantis-intro { margin-top: 28px; } }   /* room for the connection chip, fixed at the top right */
+@media (max-width: 900px) { .mantis-intro { grid-template-columns: minmax(0, 1fr); } .mantis-intro .mi-go { justify-content: flex-start; } }
+@media (max-width: 640px) { .mantis-intro { padding-bottom: 14px; } .mantis-intro .mi-btn { flex: 1 1 auto; justify-content: center; } }
+</style>
+<style id="mantisCamStyle">
+/* The magic windows' "Start my webcam" button: section 1's red webcam button, larger (the webcam never starts by itself). */
+.mwmsg button.cta.mwgo { pointer-events: auto; cursor: pointer; font-size: 21px; gap: 12px; padding: 13px 24px 13px 13px; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+.mwmsg button.cta.mwgo .n { width: 34px; height: 34px; }
+.mwmsg button.cta.mwgo:hover { filter: brightness(1.12); }
+.mwmsg button.cta.mwgo:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.mwmsg .mwgo-or { display: table; margin: 12px auto 0; padding: 3px 10px; border-radius: 6px; background: rgba(0,0,0,.72); font-size: 13.5px; color: #f2f4f6; }
+@media (max-width: 640px) { .mwmsg button.cta.mwgo { font-size: 17px; padding: 10px 18px 10px 10px; } .mwmsg .mwgo-or { display: none; } }
+</style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
   "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
@@ -413,19 +466,39 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
 <div id="armedBar" hidden role="alert"><span id="armedText">ARMED</span><button id="armedStop" type="button">STOP</button></div>
 <div id="stopFlash" hidden aria-hidden="true"></div>
 <div class="wrap">
+  <!-- MantisClaw: what this page adds to Fast Eyes, and three ways to start. The buttons are wired at the end of <body>. -->
+  <section class="mantis-intro" id="mantisIntro" aria-labelledby="mantisIntroHead">
+    <div>
+      <h2 id="mantisIntroHead">MantisClaw <small>Fast Eyes with an agent you can talk to</small></h2>
+      <p><b>Talk to this page and it works its own controls for you.</b> The agent is NVIDIA Nemotron 3.5 Bolt, running on your
+        own GPU or on a Colab T4 GPU. It can only press this page’s controls; a guard refuses everything else.
+        To talk to it, tap the green Mantis cursor at the top right, or press <kbd>/</kbd>.</p>
+    </div>
+    <div class="mi-go">
+      <button class="mi-btn" id="mantisIntroColab" type="button" title="How to start the notebook on a Colab GPU, with a button that opens it">Start a Colab GPU</button>
+      <button class="mi-btn" id="mantisIntroLocal" type="button" title="The commands to start the model and the server on this computer, and where to paste the token">Use this computer</button>
+      <button class="mi-btn" id="mantisIntroPractice" type="button" title="Practice mode: no language model. A keyword matcher picks from this page’s actions.">Try it without a model</button>
+    </div>
+    <p id="mantisIntroMsg" role="status" aria-live="polite"></p>
+    <p class="mi-foot"><a href="https://github.com/grassyhilltop/mantisclaw" target="_blank" rel="noopener">The code, on GitHub</a> ·
+      <a href="https://grassyhilltop.github.io/fast-eyes/local/" target="_blank" rel="noopener">Fast Eyes without the agent</a> ·
+      The controls and models below are Fast Eyes’. The webcam starts only when you ask, and its picture stays in this tab
+      unless you connect a server that you started.</p>
+  </section>
   <div class="intro" id="intro">
   <header>
-    <h1>Fast Eyes</h1>
+    <h1>Fast Eyes with MantisClaw</h1>
     <p class="byline">Joel Sadler · University of Virginia</p>
     <p><b>Fast Eyes is an educational library for teaching the foundations of fast, local AI perception</b>: what a robot or
-      any other physical AI needs when there is no internet and it has to act on its own sensors. A small model on a laptop
-      finds people, their heads and hands, the things around them and how far away they are in a few milliseconds a frame
-      (body and head pose 9.8 ms: YOLO26n-pose, Apple M5 Max, Chrome, Dec 2026), so a machine can react safely: for example
-      a robot arm that stops before it reaches a person.</p>
-    <p>It suits introductory AI courses with low-cost robot kits such as the SO-101 arm; one sample project is a robot that
-      stops when someone comes too close. No kit? Try it below with your webcam and the simulated arm. Everything runs in this
-      tab on your GPU (WebGPU); nothing is uploaded. It extends our <a href="https://grassyhilltop.github.io/pod-bay/" target="_blank" rel="noopener">PodBay</a> work (AAAI 2027), which teaches small language
-      models to see and act safely in the real world.</p>
+      any other physical AI needs to act on its own sensors. Small models find people, their heads and hands, the things
+      around them and how far away they are in a few milliseconds a frame (YOLO26n-pose: 8.6 ms in Chrome on an Apple M5 Max,
+      6.9 ms a call on an NVIDIA T4 with TensorRT FP16), so a machine can react safely: for example a low-cost
+      <span style="white-space:nowrap">SO-101</span> arm that stops before it reaches a person. It extends our
+      <a href="https://grassyhilltop.github.io/pod-bay/" target="_blank" rel="noopener">PodBay</a> work (AAAI 2027), which teaches small language models to see and act safely in the real world.</p>
+    <p><b>This copy is wired to MantisClaw.</b> Type or speak to an NVIDIA Nemotron 3.5 Bolt agent on an NVIDIA GPU (a Colab T4
+      or your own; about 0.3 s a command on a T4) and it presses this page’s controls for you, through a guard that refuses
+      anything else. An OpenClaw agent in an NVIDIA NemoClaw / OpenShell sandbox can press the same controls. Fast Eyes’
+      models run in this tab on your GPU (WebGPU); nothing leaves it unless you connect a server that you started.</p>
     <nav class="badges" aria-label="Links">
       <a class="badge" href="#ytSec"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Try it</a>
       <a class="badge" href="https://www.loom.com/share/b4614627067643348b1bb64cee46b510" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>Video</a>
@@ -546,7 +619,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
     <div class="mwrow">
       <figure class="mwfig">
         <div class="mwstage" id="mwStage1"><canvas class="c3" id="mwCanvas1" aria-label="The magic window: a box of grid lines with targets behind the screen, drawn from your eye"></canvas>
-          <div class="mwmsg" id="mwMsg1"><span><b>Click to start head tracking</b></span></div>
+          <div class="mwmsg" id="mwMsg1"><span><button id="mwGo1" type="button" class="cta on mwgo" title="Starts your webcam for head tracking; the face model runs in this tab"><span class="n" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></span>Start my webcam</button><span class="mwgo-or">or click anywhere in the window</span></span></div>
           <div class="ptitle">Fig. 2c · magic window</div></div>
         <figcaption class="note"><b class="fig">Figure 2c.</b> The magic window, live: MediaPipe Face Landmarker finds your irises
           (3.8 MB, in this tab), the distance comes from the whole face's fit, and the 3D camera sits at your eye with an
@@ -664,7 +737,7 @@ button.danger { background: #b91c1c; color: #fff; border-color: #7f1d1d; font-we
           <div class="mwbar"><label class="note">Object <select id="mwScene3"></select></label>
             <label class="note" title="How much the view moves for a head move: 1 is a real window; less is calmer">Parallax <input id="mwGain3" type="range" min="0" max="2.5" step="0.05" value="0.25"> <b class="mono" id="mwGainV3">0.25</b></label></div>
           <div class="mwstage" id="mwStage3"><canvas class="c3" id="mwCanvas3" aria-label="The magic window with an object behind the screen"></canvas>
-            <div class="mwmsg" id="mwMsg3"><span><b>Click to start head tracking</b></span></div>
+            <div class="mwmsg" id="mwMsg3"><span><button id="mwGo3" type="button" class="cta on mwgo" title="Starts your webcam for head tracking; the face model runs in this tab"><span class="n" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg></span>Start my webcam</button><span class="mwgo-or">or click anywhere in the window</span></span></div>
             <div class="ptitle">Fig. 5a · objects</div></div>
           <figcaption class="note" id="mwStatus3"><b class="fig">Figure 5a.</b> Objects just behind the glass: the Stanford bunny,
             Khronos glTF samples and Littlest Tokyo.</figcaption>
@@ -1105,18 +1178,18 @@ const $ = id => document.getElementById(id);
 const w1 = new MagicWindow({ stage: $('mwStage1'), canvas: $('mwCanvas1'), targets: true, pip: true, onStatus: t => { $('mwStatus1').textContent = t; } });
 const w3 = new MagicWindow({ stage: $('mwStage3'), canvas: $('mwCanvas3'), targets: false, pip: true, onStatus: t => { if (t) $('mwStatus3').innerHTML = `<b class="fig">Figure 5a.</b> ${t}`; } });
 const started = () => { for (const id of ['mwMsg1', 'mwMsg3']) $(id).hidden = true; $('mwStatus1').textContent = `Tracking your eyes (${head.delegate === 'GPU' ? 'on the GPU' : 'on the CPU'}): slide your head left and right.`; };
-const failed = e => { $('mwStatus1').textContent = `Head tracking did not start: ${e && e.name === 'NotAllowedError' ? 'the camera was not allowed' : (e && e.message) || e}`; };
+const goHtml = { mwMsg1: $('mwMsg1').innerHTML, mwMsg3: $('mwMsg3').innerHTML };   // the red "Start my webcam" button, back after a failed start
+const failed = e => { $('mwStatus1').textContent = `Head tracking did not start: ${e && e.name === 'NotAllowedError' ? 'the camera was not allowed' : (e && e.message) || e}`;
+  setTimeout(() => { if (!head.on) for (const id of ['mwMsg1', 'mwMsg3']) $(id).innerHTML = goHtml[id]; }); };   // after the click's "Loading…", which a quick failure (no camera API) can come before
 for (const st of ['mwStage1', 'mwStage3']) { wireStage($(st), { onStart: started, onError: failed }); $(st).addEventListener('click', () => { if (!head.on) for (const id of ['mwMsg1', 'mwMsg3']) $(id).querySelector('span').innerHTML = 'Loading the face model (3.8 MB) and asking for the camera…'; }); }
 head.listeners.add(started);
-// no click needed once the camera is allowed: when section 1 or 2 opens the webcam (fe:camera), or on a visit where the
-// browser already allows it, head tracking starts by itself (no prompt; the face model runs only while a window shows)
+// MantisClaw: the webcam never starts by itself. Head tracking starts unasked only once this page has opened the webcam
+// in this visit at your request (section 1 or 2, or the agent asked to: fe:camera); otherwise a click on a window or on
+// its red "Start my webcam" button starts it. Scrolling alone never does, even where the browser already allows the
+// camera. (The face model runs only while a window shows.)
 const autoStart = () => { if (!head.on) startHead().catch(() => {}); };
 head.pause = () => typeof armBusy === 'function' && armBusy();   // while the arm is armed the face model rests (the GPU is the stops')
 window.addEventListener('fe:camera', autoStart);
-if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'camera' }).then(p => {
-  const watch = () => new IntersectionObserver((es, ob) => { if (es.some(x => x.isIntersecting)) { ob.disconnect(); autoStart(); } }).observe($('mwStage1'));
-  if (p.state === 'granted') watch(); p.onchange = () => { if (p.state === 'granted') autoStart(); };
-}).catch(() => {});
 for (const [k, s] of Object.entries(SCENES)) if (k !== 'tube' && k !== 'room') { const o = document.createElement('option'); o.value = k; o.textContent = s.label; $('mwScene3').appendChild(o); }
 $('mwScene3').value = 'helmet';
 $('mwScene3').addEventListener('change', () => w3.setScene($('mwScene3').value));
@@ -1977,8 +2050,17 @@ async function processFrame(src, sw, sh) {
     // frame never pays for both (detector and depth alternate when depth runs every 2nd or 3rd frame).
     const skipDet = worldNow && lastDet && world.mod.depthDue();
     const detOff = worldNow && active === 'yt' && !$('s1Det').checked;   // §1's Objects switch off: no detector at all
+    // MantisClaw cloud mode (mantis/cloud.js, "Objects on the GPU server"): while the server keeps up, its boxes stand in
+    // for this tab's object model, which then does not run (none when its last ones are too old). null: the model runs.
+    const cloud = !detOff && window.Mantis && Mantis.cloud ? Mantis.cloud.take(W, H) : null;
     let lb, dets, vis, memDet = null;
     if (detOff) { const r = Math.min(IW / W, IH / H); lb = { r, dx: Math.floor((IW - Math.round(W * r)) / 2), dy: Math.floor((IH - Math.round(H * r)) / 2) }; dets = []; vis = []; lastDet = null; maskSrc = null; maskGeom = null; T.detPre = 0; T.detSkipped = 1; }
+    else if (cloud) {                                              // MantisClaw cloud mode: the server's boxes, no masks
+      const r = Math.min(IW / W, IH / H); lb = { r, dx: Math.floor((IW - Math.round(W * r)) / 2), dy: Math.floor((IH - Math.round(H * r)) / 2) };
+      dets = cloud.dets.slice(0, disp.top); memDet = worldNow ? { hi: dets.slice(0, MEM_HI_MAX), lo: [] } : null; maskSrc = null; maskGeom = null;
+      vis = smoothDets(dets, disp.smooth && running && !(active === 'main' && replay)); if (cloud.old) for (const v of vis) v.held = true;   // old boxes drawn faded
+      lastDet = worldNow ? { lb, dets, vis } : null; T.nBoxes = dets.length; T.cloud = 1; T.cloudAge = cloud.age;
+    }
     else if (skipDet) { ({ lb, dets, vis } = lastDet); T.detPre = 0; T.detSkipped = 1; }
     else {
       lb = letterbox(snap, W, H);
@@ -2004,7 +2086,7 @@ async function processFrame(src, sw, sh) {
                                                               cbase: kind === 'prompt' ? (4 + K) * N : 0, k4: IW / PROTO, lb, n: N } : null;
     }
 
-    if (worldNow) await world.mod.frame(snap, W, H, T, { dets, names, fresh: !skipDet || detOff, maskHit, hi: memDet && memDet.hi, lo: memDet && memDet.lo });   // pose, depth, calibration, lift, objects (times in T.w*)
+    if (worldNow) await world.mod.frame(snap, W, H, T, { dets, names, fresh: cloud ? cloud.fresh : !skipDet || detOff, maskHit, hi: memDet && memDet.hi, lo: memDet && memDet.lo });   // pose, depth, calibration, lift, objects (times in T.w*)
     if (worldNow && hands.mod && $('wHands').checked && world.mod.stats().people > 0 && (++hands.tick % 3 === 0)) {   // fingers: every 3rd frame, only with a person in view
       t = now(); try { hands.lastMain = hands.mod.detect(snap, W, H); world.mod.setHands(hands.lastMain); } catch (e) { hands.err = e.message || String(e); } T.wHands = now() - t;
     }
@@ -3646,7 +3728,7 @@ function motionUi() {
 const SK = { plan: null, run: null, sim: null };
 const SK_NO_ARM = 'Turn the arm on first: Connect arm… in the bar, or tick “Robot arm (SO-101) in the 3D view” (World view card).';
 const skSay = (s, err) => { const e = $('skStatus'); e.textContent = s; e.title = s; e.classList.toggle('err', !!err); };   // the bar shows two lines: the whole answer is in its tooltip
-/* What the model sees. The prompt's prefill is most of its time (about 48 things in Joel's room, 2-3k tokens), so it
+/* What the model sees. The prompt's prefill is most of its time (about 48 things in the author's room, 2-3k tokens), so it
    gets the things within SK_NEAR_M of the arm's base and the SK_OTHERS nearest of the rest, nearest first (ids exact);
    objects_left_out says how many more the webcam sees. Without the arm drawn, the SK_OTHERS + 12 first. */
 const SK_NEAR_M = 0.6, SK_OTHERS = 12;
@@ -3761,7 +3843,7 @@ function skResolve(id, skill) {
   throw new Error(`"${id}" is not in the scene now`);
 }
 /* Kinds for find: the detector's words for the same thing (its labels are free text prompts). A toy is often labelled
-   as the animal it shows (Joel's toy cat: "toy", then "cat"), so animal words count as a toy when the thing is small. */
+   as the animal it shows (the author's toy cat: "toy", then "cat"), so animal words count as a toy when the thing is small. */
 const SK_KINDS = [['toy', 'teddy bear', 'teddy', 'stuffed animal', 'stuffed toy', 'soft toy', 'plush', 'plushie', 'doll', 'figure'],
   ['cup', 'mug', 'glass', 'coffee cup'], ['phone', 'cell phone', 'mobile phone', 'smartphone', 'mobile'], ['bottle', 'water bottle', 'flask'],
   ['book', 'notebook'], ['laptop', 'computer', 'notebook computer'], ['remote', 'remote control', 'controller'], ['ball', 'tennis ball', 'sports ball'],
@@ -4373,11 +4455,11 @@ $('mSpeed').addEventListener('input', () => { $('mSpeedV').textContent = $('mSpe
 const typingIn = t => !!t && (t.isContentEditable || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|search|url|email|password|tel)$/.test(t.type)));
 window.addEventListener('keydown', e => { if ((e.key === 'Escape' || (e.key === ' ' && !typingIn(e.target))) && armBusy()) { e.preventDefault(); stopNow(`${e.key === ' ' ? 'Space' : 'Esc'} pressed`); } }, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopNow('the tab is hidden'); });
-window.addEventListener('blur', () => { if ($('stBlur').checked) stopNow('the page lost focus'); });   // a toggle (off by default): Joel, 6 Dec
+window.addEventListener('blur', () => { if ($('stBlur').checked) stopNow('the page lost focus'); });   // a toggle (off by default): 6 Dec
 // controls that open a chooser or a file dialog take the keyboard away: hold first
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('select, input[type=file], #tofConnect, #armConnect, #cbConnect, #cbTofConn, #btnScreen, #btnFile, #btnCam, #btnCam2, #wRecal')) stopNow('a menu or chooser was opened'); }, true);
 $('armCalForget').addEventListener('click', () => { if (arm.mod) { try { arm.mod.forgetCalibration(); calSay('Calibration forgotten.'); } catch (err) { calSay(err.message || String(err), true); } } });
-/* Flash on stop (Stops, off by default; round 14, Joel): arm.js calls stopFlash the moment a hold stops a motion (any
+/* Flash on stop (Stops, off by default; round 14): arm.js calls stopFlash the moment a hold stops a motion (any
    stop, STOP, Esc), after the hold is in place. The whole window goes white for 150 ms with the hold's time to the
    millisecond, so a slow-motion video of the hand, the screen and the arm shows when the stop was decided, and the
    bar says it. The console gets the time either way. Nothing here reads the layout: the white shows in the next frame. */
@@ -4764,7 +4846,8 @@ async function restoreSession() {
   if (!world.mod) return;
   if (r.tof) { $('tofOn').checked = true; await setTofOn(true); }
   if (r.arm !== false) { $('armOn').checked = true; await setArmOn(true); }
-  if (r.cam && !running) startStream('cam');
+  // MantisClaw: the webcam is not reopened from the last visit; it starts only when you ask (this line in Fast Eyes:
+  // if (r.cam && !running) startStream('cam');). The origin's storage is shared with the Fast Eyes page.
   if (r.cam2) { await listCam2(); if ($('cam2Sel').value) startCam2(); }
 }
 async function startSample() {
@@ -4782,5 +4865,57 @@ async function startSample() {
   }
 }
 </script>
+<!-- MantisClaw. In-page links first: with the base tag, href="#id" would open Fast Eyes, so the click scrolls here instead. -->
+<script>
+document.addEventListener('click', function (e) {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (!a) return;
+  var id = decodeURIComponent(a.getAttribute('href').slice(1));
+  var el = id ? document.getElementById(id) : document.documentElement;
+  e.preventDefault();
+  if (!el) return;
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  try { history.replaceState(history.state, '', location.pathname + location.search + (id ? '#' + encodeURIComponent(id) : '')); } catch (err) { /* the address bar stays as it was */ }
+});
+</script>
+<!-- MantisClaw cloud mode, "Objects on the GPU server": mantis/cloud.js, called from processFrame above. -->
+<script src="mantis/cloud.js?v=2026-12-17k"></script>
+<!-- The MantisClaw card's buttons. The first two open the connect panel on their tab (the Colab tab says what to do there
+     and links the notebook). Mantis is looked up at the click, so a script that did not load only costs its own button.
+     Messages are set as text. -->
+<script>
+(function () {
+  var byId = function (id) { return document.getElementById(id); };
+  var say = function (text) { var m = byId('mantisIntroMsg'); if (m) m.textContent = text; };
+  var practice = byId('mantisIntroPractice');
+  [['mantisIntroColab', 'colab'], ['mantisIntroLocal', 'local']].forEach(function (b) {
+    var button = byId(b[0]);
+    if (button) button.addEventListener('click', function () {
+      var link = window.Mantis && window.Mantis.link;
+      if (!link || typeof link.open !== 'function') { say('The connection panel did not load. Reload the page.'); return; }
+      say(''); link.open(b[1]);
+      var panel = byId('mantisLinkPanel'); if (panel && panel.focus) panel.focus();
+    });
+  });
+  if (practice) practice.addEventListener('click', function () {
+    var M = window.Mantis || {}, agent = M.agent;
+    if (!agent || typeof agent.practice !== 'function') { say('Practice mode is not on this page yet. Connect a server instead: one of the other two buttons.'); return; }
+    var on = false;
+    try { on = agent.practice(true) === true; } catch (e) { console.error(e); }
+    if (on) { try { if (M.chat && typeof M.chat.open === 'function') M.chat.open(); } catch (e) { console.error(e); } }
+    say(on ? 'Practice mode is on: no language model, a keyword matcher picks from this page’s actions. Type what you want, for example “start the camera”.'
+      : M.link && M.link.status && M.link.status.connected ? 'A server is connected, so its model answers. Disconnect it to practise without a model.'
+      : 'Practice mode did not start.');
+  });
+})();
+</script>
+<!-- The agent's scripts, by absolute path (the base tag points every relative path at Fast Eyes). Each attaches to window.Mantis. -->
+<script src="mantis/actions.js?v=2026-12-17k"></script>
+<script src="mantis/link.js?v=2026-12-17l"></script>
+<script src="mantis/remote.js?v=2026-12-17k"></script>
+<script src="mantis/cursor.js?v=2026-12-17k"></script>
+<script src="mantis/chat.js?v=2026-12-17k"></script>
+<script src="mantis/agent.js?v=2026-12-17k"></script>
 </body>
 </html>
